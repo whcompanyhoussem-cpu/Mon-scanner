@@ -2,17 +2,17 @@
 <html lang="fr"><head><link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon Scanner">
-<meta name="application-version" content="2026-12-05-autocomplete-v16">
+<meta name="application-version" content="2026-12-05-autocomplete-v17">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro — Gestion</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#183047;font:15px Arial,sans-serif}header{background:#123d68;color:#fff;padding:17px;text-align:center}h1{margin:0;font-size:24px}header p{margin:7px 0 0}main{max-width:760px;margin:auto;padding:12px}.card{background:white;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #0001}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}button{border:0;border-radius:9px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer}nav button{background:white;color:#123d68}nav button.active,.blue{background:#123d68;color:white}.green{background:#15804e;color:white}.gray{background:#e8edf2;color:#223a51}.red{background:#bd3939;color:white}.full{width:100%;margin-top:10px}.hidden{display:none!important}h2{font-size:19px;margin:0 0 12px}label{display:block;font-weight:bold;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #ccd6df;border-radius:9px;font-size:16px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.product{border:1px solid #dbe4ed;border-radius:10px;padding:12px;margin:9px 0}.small{font-size:13px;color:#617285;margin-top:6px}.price{color:#087044;font-weight:bold}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#eaf2fa;padding:12px;border-radius:10px}.stat b{display:block;font-size:20px;margin-top:6px}.notice{background:#fff4d8;padding:10px;border-radius:8px;font-size:13px;line-height:1.5}.error{background:#ffe4e4;color:#8a1c1c;padding:10px;border-radius:8px;white-space:pre-wrap}.ok{background:#e3f5eb;color:#08633b;padding:10px;border-radius:8px}#reader{width:100%}button:disabled{opacity:.55} .flex{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
- .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V16 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
+ .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V17 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
 <div id="message" class="hidden" role="status"></div>
 <section id="loginPage" class="card"><h2>🔐 Connexion</h2><p class="small">Connectez-vous avec l'adresse du compte Supabase et son mot de passe.</p><label>Adresse e-mail du compte</label><input id="email" type="email" autocomplete="username" placeholder="adresse@gmail.com"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password"><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:15px"><input id="rememberV13" type="checkbox" style="width:auto" checked> Se souvenir de moi</label><button class="green full" id="loginBtn" onclick="login()">Se connecter</button><p class="notice">Les comptes vendeuse utilisent pour le moment leur adresse Gmail avec +vendeuse1, +vendeuse2, etc. La connexion par simple nom d'utilisateur sera ajoutée après configuration.</p></section>
 <div id="app" class="hidden"><div class="card flex"><div><b id="who"></b><div class="small" id="role"></div></div><div><button class="gray" onclick="refresh()">🔄 Actualiser</button> <button class="red" onclick="logout()">Déconnexion</button></div></div>
 <nav id="nav"><button data-tab="stock" class="active" onclick="tab('stock')">📦 Stock</button><button data-tab="achat" class="adminOnly" onclick="tab('achat')">🛒 Achat</button><button data-tab="vente" class="adminOnly" onclick="tab('vente')">💰 Vente</button><button data-tab="produits" class="adminOnly" onclick="tab('produits')">🏷️ Produits</button><button data-tab="historique" class="adminOnly" onclick="tab('historique')">🧾 Historique</button><button data-tab="finances" class="adminOnly" onclick="tab('finances')">📊 Finances</button><button data-tab="retours" onclick="tab('retours')">↩️ Retours</button><button data-tab="donnees" class="adminOnly" onclick="tab('donnees')">💾 Données</button></nav>
 <section id="stock" class="page"><div class="card"><h2>Tableau de bord</h2><div class="stats"><div class="stat">Produits<b id="sProducts">0</b></div><div class="stat">Pièces en stock<b id="sPieces">0</b></div><div class="stat adminOnly">Valeur du stock<b id="sValue">0</b></div><div class="stat adminOnly">Bénéfice brut confirmé (ventes récentes)<b id="sProfit">0</b></div></div><p id="stockProfitNote" class="small">Coût moyen conservé au moment de chaque vente depuis l’activation de V11. Les ventes antérieures sont séparées.</p></div><div class="card"><h2>Stock actuel</h2><input id="search" placeholder="Rechercher un produit" oninput="renderStock()"><div id="stockList"></div></div></section>
-<section id="achat" class="page hidden adminOnly"><div class="card"><h2>🛒 Nouvel achat</h2><label for="aSearchV16">Rechercher par nom de produit</label><input id="aSearchV16" placeholder="Commencez à écrire le nom…" autocomplete="off"><label>Code-barres</label><div class="row"><input id="aCode" oninput="lookup('a')"><button class="blue" onclick="scan('a')">📷</button></div><div class="small" id="aFound"></div><label>Quantité achetée</label><input id="aQty" type="number" min="1" step="1" value="1"><label>Prix d'achat unitaire (TND)</label><p class="small">Coût moyen proposé si connu ; saisissez le prix réel du nouvel achat.</p><input id="aPrice"
+<section id="achat" class="page hidden adminOnly"><div class="card"><h2>🛒 Nouvel achat</h2><label for="aSearchV16">Nom du produit</label><input id="aSearchV16" placeholder="Tapez le nom du produit…" autocomplete="off" autocorrect="off" oninput="searchProductsV17('achat')" onfocus="searchProductsV17('achat',true)"><div id="aSuggestionsV17" class="v15Suggestions hidden" role="region" aria-label="Propositions de produits"></div><label>Code-barres</label><div class="row"><input id="aCode" oninput="lookup('a')"><button class="blue" onclick="scan('a')">📷</button></div><div class="small" id="aFound"></div><label>Quantité achetée</label><input id="aQty" type="number" min="1" step="1" value="1"><label>Prix d'achat unitaire (TND)</label><p class="small">Coût moyen proposé si connu ; saisissez le prix réel du nouvel achat.</p><input id="aPrice"
 type="number" min="0" step=".001"><label>Unité d'achat</label>
 
 <select id="purchaseUnit">
@@ -23,7 +23,7 @@ type="number" min="0" step=".001"><label>Unité d'achat</label>
 
 </select><button class="green full" onclick="purchase()">Enregistrer l'achat</button></div></section>
 <section id="vente" class="page hidden adminOnly"><div class="card"><h2>💰 Nouvelle vente</h2><label>Code-barres</label><div class="row"><input id="vCode" oninput="lookup('v')"><button class="blue" onclick="scan('v')">📷</button></div><div class="small" id="vFound"></div><label>Quantité vendue</label><input id="vQty" type="number" min="1" step="1" value="1"><div id="saleInfo" class="notice" style="margin-top:12px">Scannez un produit pour afficher le prix.</div><label>Client de la vente (facultatif)</label><select id="saleCustomer" onchange="showSaleCustomerInfo()"><option value="">— Vente sans client sélectionné —</option></select><p id="saleCustomerInfo" class="small">Les clients enregistrés dans Bon de commande sont proposés ici. Si vous choisissez un client, ses coordonnées seront associées à cette vente sur cet appareil.</p><button class="gray full" type="button" onclick="loadSaleCustomers()">🔄 Actualiser la liste des clients</button><button class="green full" onclick="sale()">Valider la vente</button></div></section>
-<section id="produits" class="page hidden adminOnly"><div class="card"><h2>🏷️ Fiche produit</h2><input type="hidden" id="oldId"><label>Code-barres</label><div class="row"><input id="pCode"><button class="blue" onclick="scan('p')">📷</button></div><label>Nom du produit (nouveau ou existant)</label><input id="pName" placeholder="Commencez à écrire le nom…"><p id="pSelectionV16" class="small" role="status">Nouveau produit</p><label>Prix de vente (TND)</label><input id="pPrice" type="number" min="0" step=".001"><label>Remise (%)</label><input id="pDiscount" type="number" min="0" max="100" step=".01" value="0"><label>Unité de vente</label>
+<section id="produits" class="page hidden adminOnly"><div class="card"><h2>🏷️ Fiche produit</h2><input type="hidden" id="oldId"><label>Code-barres</label><div class="row"><input id="pCode"><button class="blue" onclick="scan('p')">📷</button></div><label for="pName">Nom du produit (nouveau ou existant)</label><input id="pName" placeholder="Tapez le nom du produit…" autocomplete="off" autocorrect="off" oninput="searchProductsV17('produits')" onfocus="searchProductsV17('produits',true)"><div id="pSuggestionsV17" class="v15Suggestions hidden" role="region" aria-label="Propositions de produits"></div><p id="pSelectionV16" class="small" role="status">Nouveau produit</p><label>Prix de vente (TND)</label><input id="pPrice" type="number" min="0" step=".001"><label>Remise (%)</label><input id="pDiscount" type="number" min="0" max="100" step=".01" value="0"><label>Unité de vente</label>
 
 <select id="saleUnit"><option value="" disabled>— Choisir l’unité —</option>
 
@@ -165,8 +165,8 @@ function renderHistory(){
   <div class="statusnote">Correction / suppression : contrôle sécurisé côté base de données requis.</div></div>`;
  }).join(''):'<p>Aucune opération.</p>';
 }
-function resetForm(){['oldId','pCode','pName','pPrice'].forEach(id=>$(id).value='');$('pDiscount').value='0';$('saleUnit').value='meter';$('pSelectionV16').textContent='Nouveau produit'}
-function editProduct(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;$('oldId').value=p.id;$('pCode').value=p.barcode;$('pName').value=p.name;$('pPrice').value=p.sale_price;$('pDiscount').value=p.discount_percent; $('saleUnit').value=['meter','piece'].includes(p.sale_unit)?p.sale_unit:''; $('pSelectionV16').textContent='Modification : '+p.name+' • Stock : '+p.stock_quantity+($('saleUnit').value?'':' • Vérifiez l’unité de vente.');tab('produits');scrollTo(0,0)}
+function resetForm(){closeProductsV17('produits');['oldId','pCode','pName','pPrice'].forEach(id=>$(id).value='');$('pDiscount').value='0';$('saleUnit').value='meter';$('pSelectionV16').textContent='Nouveau produit'}
+function editProduct(id){closeProductsV17('produits');const p=products.find(x=>String(x.id)===String(id));if(!p)return;$('oldId').value=p.id;$('pCode').value=p.barcode;$('pName').value=p.name;$('pPrice').value=p.sale_price;$('pDiscount').value=p.discount_percent; $('saleUnit').value=['meter','piece'].includes(p.sale_unit)?p.sale_unit:''; $('pSelectionV16').textContent='Modification : '+p.name+' • Stock : '+p.stock_quantity+($('saleUnit').value?'':' • Vérifiez l’unité de vente.');tab('produits');scrollTo(0,0)}
 async function saveProduct(){if(!admin)return;if(!['meter','piece'].includes($('saleUnit').value))return msg('Choisissez l’unité de vente.',true);const id=Number($('oldId').value),barcode=$('pCode').value.trim(),name=$('pName').value.trim(),price=Number($('pPrice').value),discount=Number($('pDiscount').value);if(!barcode||!name||$('pPrice').value===''||!Number.isFinite(price)||price<0||!Number.isFinite(discount)||discount<0||discount>100)return msg('Informations produit invalides.',true);const payload=
 {barcode,name,sale_price:price,discount_percent:discount,sale_unit:$('saleUnit').value};try{const r=id?await sb.from('products').update(payload).eq('id',id):await sb.from('products').insert(payload);if(r.error)throw r.error;resetForm();await refresh();msg('Produit enregistré.')}catch(e){msg('Produit non enregistré : '+errorText(e),true)}}
 async function deleteProduct(id){
@@ -186,7 +186,7 @@ async function deleteProduct(id){
  }catch(e){msg('Suppression impossible : '+errorText(e)+'. Vérifiez les références aux mouvements et les autorisations Supabase.',true)}
  finally{busy=false}
 }
-function lookup(t){const p=product($(t+'Code').value);if(t==='a'&&$('aSearchV16'))$('aSearchV16').value=p?String(p.name):'';$(t+'Found').textContent=p?p.name+' | Stock : '+p.stock_quantity:'Produit non trouvé';if(t==='a'&&p)$('aPrice').value=p.purchase_price??'';if(t==='v')$('saleInfo').textContent=p?'Prix final : '+money(finalPrice(p))+' | Stock disponible : '+p.stock_quantity:'Scannez un produit existant.'}
+function lookup(t){if(t==='a')closeProductsV17('achat');const p=product($(t+'Code').value);if(t==='a'&&$('aSearchV16'))$('aSearchV16').value=p?String(p.name):'';$(t+'Found').textContent=p?p.name+' | Stock : '+p.stock_quantity:'Produit non trouvé';if(t==='a'&&p)$('aPrice').value=p.purchase_price??'';if(t==='v')$('saleInfo').textContent=p?'Prix final : '+money(finalPrice(p))+' | Stock disponible : '+p.stock_quantity:'Scannez un produit existant.'}
 function qty(id){const n=Number($(id).value);return Number.isSafeInteger(n)&&n>0?n:null}
 async function purchase(){if(!admin||busy)return;const p=product($('aCode').value),q=qty('aQty'),cost=Number($('aPrice').value);if(!p||!q||$('aPrice').value===''||!Number.isFinite(cost)||cost<0)return msg('Vérifiez le produit, la quantité et le coût.',true);busy=true;try{const r=await sb.rpc('record_purchase',{p_product_id:p.id,p_quantity:q,p_unit_cost:cost});if(r.error)throw r.error;$('aCode').value='';$('aQty').value='1';$('aPrice').value='';$('aFound').textContent='';await refresh();msg('Achat enregistré. Stock augmenté.')}catch(e){msg('Achat refusé : '+errorText(e),true)}finally{busy=false}}
 // Customers are synced from the existing Bon de commande customer table.
@@ -2286,7 +2286,7 @@ if(sb)sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')setTimeout(()=
 <script>
 (function(){
  const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- const configs=[['aSearchV16','an'],['aCode','a'],['pName','pn'],['pCode','pc'],['vCode','v'],['rCode','r'],['bcBarcode','bc'],['spProduct','sp']];
+ const configs=[['aCode','a'],['pCode','pc'],['vCode','v'],['rCode','r'],['bcBarcode','bc'],['spProduct','sp']];
  const panels=[];
  for(const [id,kind] of configs){
   const field=$(id);if(!field)continue;
@@ -2319,6 +2319,40 @@ if(sb)sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')setTimeout(()=
  const oldTab=window.tab;window.tab=function(){panels.forEach(p=>{p.classList.add('hidden');p.replaceChildren();});return oldTab.apply(this,arguments);};
  const oldLogout=window.logout;window.logout=function(){panels.forEach(p=>{p.classList.add('hidden');p.replaceChildren();});return oldLogout.apply(this,arguments);};
 })();
+</script>
+<script>
+
+function closeProductsV17(section){
+ const panel=$(section==='achat'?'aSuggestionsV17':'pSuggestionsV17');
+ if(panel){panel.classList.add('hidden');panel.textContent='';}
+}
+function searchProductsV17(section,focusOnly=false){
+ const achat=section==='achat';
+ const field=$(achat?'aSearchV16':'pName');
+ const panel=$(achat?'aSuggestionsV17':'pSuggestionsV17');
+ closeProductsV17(section);
+ if(!admin||!currentUser)return;
+ if(achat&&!focusOnly){$('aCode').value='';$('aPrice').value='';$('aFound').textContent='Choisissez le produit dans les propositions.';}
+ if(achat&&focusOnly&&product($('aCode').value))return;
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const query=norm(field.value);
+ if(!query)return;
+ const words=query.split(/\s+/);
+ const matches=products.filter(p=>!p.archived&&words.every(w=>norm(p.name+' '+p.barcode).includes(w))).sort((a,b)=>Number(norm(b.name).startsWith(query))-Number(norm(a.name).startsWith(query))||String(a.name).localeCompare(String(b.name),'fr'));
+ for(const p of matches.slice(0,40)){
+  const button=document.createElement('button');button.type='button';
+  const title=document.createElement('strong');title.textContent=p.name;
+  const detail=document.createElement('small');detail.textContent='Code : '+p.barcode+' • Stock : '+p.stock_quantity+' • '+(achat?'Coût moyen : '+(p.purchase_price==null?'non renseigné':money(p.purchase_price)):'Prix de vente : '+money(p.sale_price));
+  button.append(title,detail);
+  button.onclick=()=>{closeProductsV17(section);if(!admin||!currentUser)return;if(achat){$('aCode').value=String(p.barcode);lookup('a');}else editProduct(p.id);};
+  panel.appendChild(button);
+ }
+ if(!matches.length){const note=document.createElement('div');note.className='small';note.textContent=achat?'Aucun produit trouvé. Créez-le dans Produits si nécessaire.':'Aucun produit correspondant. Saisie libre possible.';panel.appendChild(note);}
+ panel.classList.remove('hidden');
+}
+document.addEventListener('click',e=>{for(const [section,fieldId,panelId] of [['achat','aSearchV16','aSuggestionsV17'],['produits','pName','pSuggestionsV17']]){if(e.target!==$(fieldId)&&!$(panelId).contains(e.target))closeProductsV17(section);}});
+(function(){const previous=window.tab;window.tab=function(){closeProductsV17('achat');closeProductsV17('produits');return previous.apply(this,arguments);};})();
+
 </script>
 </body></html>
   
