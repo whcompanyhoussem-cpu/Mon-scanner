@@ -2,11 +2,11 @@
 <html lang="fr"><head><link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon Scanner">
-<meta name="application-version" content="2026-12-05-session-v13">
+<meta name="application-version" content="2026-12-05-print-v14">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro — Gestion</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#183047;font:15px Arial,sans-serif}header{background:#123d68;color:#fff;padding:17px;text-align:center}h1{margin:0;font-size:24px}header p{margin:7px 0 0}main{max-width:760px;margin:auto;padding:12px}.card{background:white;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #0001}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}button{border:0;border-radius:9px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer}nav button{background:white;color:#123d68}nav button.active,.blue{background:#123d68;color:white}.green{background:#15804e;color:white}.gray{background:#e8edf2;color:#223a51}.red{background:#bd3939;color:white}.full{width:100%;margin-top:10px}.hidden{display:none!important}h2{font-size:19px;margin:0 0 12px}label{display:block;font-weight:bold;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #ccd6df;border-radius:9px;font-size:16px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.product{border:1px solid #dbe4ed;border-radius:10px;padding:12px;margin:9px 0}.small{font-size:13px;color:#617285;margin-top:6px}.price{color:#087044;font-weight:bold}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#eaf2fa;padding:12px;border-radius:10px}.stat b{display:block;font-size:20px;margin-top:6px}.notice{background:#fff4d8;padding:10px;border-radius:8px;font-size:13px;line-height:1.5}.error{background:#ffe4e4;color:#8a1c1c;padding:10px;border-radius:8px;white-space:pre-wrap}.ok{background:#e3f5eb;color:#08633b;padding:10px;border-radius:8px}#reader{width:100%}button:disabled{opacity:.55} .flex{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
- .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V13 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
+ .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V14 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
 <div id="message" class="hidden" role="status"></div>
 <section id="loginPage" class="card"><h2>🔐 Connexion</h2><p class="small">Connectez-vous avec l'adresse du compte Supabase et son mot de passe.</p><label>Adresse e-mail du compte</label><input id="email" type="email" autocomplete="username" placeholder="adresse@gmail.com"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password"><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:15px"><input id="rememberV13" type="checkbox" style="width:auto" checked> Se souvenir de moi</label><button class="green full" id="loginBtn" onclick="login()">Se connecter</button><p class="notice">Les comptes vendeuse utilisent pour le moment leur adresse Gmail avec +vendeuse1, +vendeuse2, etc. La connexion par simple nom d'utilisateur sera ajoutée après configuration.</p></section>
 <div id="app" class="hidden"><div class="card flex"><div><b id="who"></b><div class="small" id="role"></div></div><div><button class="gray" onclick="refresh()">🔄 Actualiser</button> <button class="red" onclick="logout()">Déconnexion</button></div></div>
@@ -399,17 +399,7 @@ function printBarcode(id){
 
   const url='https://bwipjs-api.metafloor.com/?bcid=code128&text='+encodeURIComponent(p.barcode)+'&includetext&scale=3';
 
-  const w=window.open('','_blank');
-
-  if(!w)return alert('Autorisez les fenêtres pop-up');
-
-  w.document.body.innerHTML=
-
-    '<h3>'+safe(p.name)+'</h3>'+
-
-    '<img style="max-width:100%" src="'+url+'">'+
-
-    '<p><button onclick="window.print()">🖨️ Imprimer</button></p>';
+  showPrintV14('Code-barres', '<h3>'+safe(p.name)+'</h3><img style="max-width:100%" src="'+safe(url)+'">');
 
 }
 
@@ -842,17 +832,9 @@ function printDocument(){
 
  if(!admin)return;
 
- const w=window.open('','_blank');
-
- if(!w)return msg('Autorisez les fenêtres pop-up.',true);
-
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Document</title></head><body style="font:16px Arial;padding:24px">'+$('docPreview').innerHTML.split('<button')[0]+'</body></html>');
-
- w.document.close();
-
- w.focus();
-
- w.print();
+ const preview=$('docPreview').cloneNode(true);
+ preview.querySelectorAll('button').forEach(b=>b.remove());
+ showPrintV14('Document',preview.innerHTML,'font:16px Arial;padding:24px');
 
 }
 
@@ -1442,18 +1424,7 @@ async function bcPrint(id) {
 
   }).join('');
 
-  const w = window.open('','_blank');
-
-  if (!w) return msg('Autorisez les fenêtres pop-up.',true);
-
-  w.document.write(`<!doctype html><html><head>
-
-    <meta charset="utf-8">
-
-    <title>Bon de commande</title></head>
-
-    <body style="font:16px Arial;padding:24px">
-
+  showPrintV14('Bon de commande',`
     <h2>STE ABDELLI BUSINESS</h2>
 
     <p>Matricule fiscal : 1735982/Q/M/000</p>
@@ -1482,11 +1453,7 @@ async function bcPrint(id) {
 
     <p>État : ${safe(o.status)}</p>
 
-    <button onclick="window.print()">🖨️ Imprimer / PDF</button>
-
-    </body></html>`);
-
-  w.document.close();
+`,'font:16px Arial;padding:24px');
 
 }
 
@@ -1839,11 +1806,8 @@ function whatsappText(title,lines){
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
 }
 function printableA4(title,lines){
- const w=window.open('','_blank');if(!w)return msg('Autorisez les fenêtres pop-up pour imprimer.',true);
  const body=lines.map(([label,value])=>`<tr><th>${safe(label)}</th><td>${safe(value)}</td></tr>`).join('');
- w.document.open();w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe(title)}</title>
- <style>@page{size:A4;margin:18mm}body{font:14px Arial,sans-serif;color:#183047}header{border-bottom:2px solid #123d68;padding-bottom:16px;margin-bottom:25px}h1{font-size:24px}h2{margin:20px 0}table{border-collapse:collapse;width:100%}th,td{padding:12px;border-bottom:1px solid #d8e0e8;text-align:left}th{width:35%;background:#f3f6f9}.tools{margin-top:30px}@media print{.tools{display:none}}</style></head><body><header><h1>ABDELLI BUSINESS</h1><p>MEDENINE — TUNISIE</p></header><h2>${safe(title)}</h2><table>${body}</table>
- <div class="tools"><button onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button></div></body></html>`);w.document.close();
+ showPrintV14(title,`<header><h1>ABDELLI BUSINESS</h1><p>MEDENINE — TUNISIE</p></header><h2>${safe(title)}</h2><table>${body}</table>`,'font:14px Arial,sans-serif;color:#183047','header{border-bottom:2px solid #123d68;padding-bottom:16px;margin-bottom:25px;background:white;color:#183047;text-align:left}h1{font-size:24px}h2{margin:20px 0}table{border-collapse:collapse;width:100%}th,td{padding:12px;border-bottom:1px solid #d8e0e8;text-align:left;overflow-wrap:anywhere}th{width:35%;background:#f3f6f9}');
 }
 function getMovementInfo(id){
  const m=movements.find(x=>Number(x.id)===Number(id));if(!m)return null;
@@ -2270,6 +2234,43 @@ async function checkAccount(){if(!currentUser||checking)return;checking=true;con
 setInterval(()=>{if(document.visibilityState==='visible')void checkAccount();},30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void checkAccount();});
 if(sb)sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')setTimeout(()=>{if(currentUser)hideSessionV13();},0);});
 (async()=>{const btn=$('loginBtn');btn.disabled=true;btn.textContent='Vérification de la session…';try{await boot();}catch(e){hideSessionV13();msg(errorText(e),true);}finally{btn.disabled=false;btn.textContent='Se connecter';}})();
+})();
+</script>
+
+<style>
+#v14PrintOverlay{position:fixed;inset:0;z-index:2147483646;background:#eef3f8;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#v14PrintToolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:white;border-bottom:1px solid #ccd6df;flex-shrink:0}
+#v14PrintToolbar strong{flex:1 1 100%;overflow-wrap:anywhere}
+#v14PrintToolbar button{min-height:44px}
+#v14PrintScroll{flex:1;overflow:auto;min-height:0;padding:12px;overscroll-behavior:contain}
+#v14PrintSheet{display:block;background:white;max-width:794px;margin:auto;min-height:200px;padding:14px;box-shadow:0 2px 8px #0002}
+@media print{
+ body.v14Printing{margin:0!important;padding:0!important;overflow:visible!important;background:white!important}
+ body.v14Printing > :not(#v14PrintOverlay){display:none!important}
+ body.v14Printing #v14PrintOverlay{position:static!important;display:block!important;padding:0!important;background:white!important}
+ body.v14Printing #v14PrintToolbar{display:none!important}
+ body.v14Printing #v14PrintScroll{overflow:visible!important;padding:0!important;display:block!important}
+ body.v14Printing #v14PrintSheet{max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important;min-height:0!important}
+}
+</style>
+<script>
+(function(){
+ let overlay=null,previousFocus=null,previousOverflow='',pageStyle=null;
+ function closePrint(){if(!overlay)return;overlay.remove();overlay=null;pageStyle?.remove();pageStyle=null;document.body.classList.remove('v14Printing');document.body.style.overflow=previousOverflow;try{previousFocus?.focus({preventScroll:true});}catch(e){}previousFocus=null;}
+ window.showPrintV14=function(title,markup,bodyStyle='',extraStyle=''){
+  if(!currentUser||$('app').classList.contains('hidden'))return;
+  closePrint();previousFocus=document.activeElement;previousOverflow=document.body.style.overflow;
+  overlay=document.createElement('div');overlay.id='v14PrintOverlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Aperçu avant impression');
+  const toolbar=document.createElement('div');toolbar.id='v14PrintToolbar';const heading=document.createElement('strong');heading.textContent='Aperçu — '+title;toolbar.appendChild(heading);
+  const add=(text,cls,fn,label)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;if(label)b.setAttribute('aria-label',label);b.onclick=fn;toolbar.appendChild(b);return b;};
+  add('🖨️ Imprimer / PDF','blue',()=>{window.print();});add('↩ Retour','gray',closePrint);const x=add('×','red',closePrint,'Fermer l’aperçu');
+  const scroll=document.createElement('div');scroll.id='v14PrintScroll';const sheet=document.createElement('div');sheet.id='v14PrintSheet';const shadow=sheet.attachShadow({mode:'open'});
+  const style=document.createElement('style');style.textContent=':host{display:block;color:#183047;font:16px Arial,sans-serif}*{box-sizing:border-box}img{max-width:100%;height:auto}table{max-width:100%;overflow-wrap:anywhere}'+extraStyle+' @media print{tr{break-inside:avoid}button{display:none!important}}';shadow.appendChild(style);
+  const content=document.createElement('div');content.style.cssText=bodyStyle;content.innerHTML=markup;content.querySelectorAll('button,script').forEach(e=>e.remove());shadow.appendChild(content);scroll.appendChild(sheet);overlay.append(toolbar,scroll);document.body.appendChild(overlay);
+  pageStyle=document.createElement('style');pageStyle.textContent='@page{size:A4;margin:15mm}';document.head.appendChild(pageStyle);document.body.classList.add('v14Printing');document.body.style.overflow='hidden';x.focus();
+ };
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay){e.preventDefault();closePrint();}});
+ new MutationObserver(()=>{if(overlay&&$('app').classList.contains('hidden'))closePrint();}).observe($('app'),{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body></html>
