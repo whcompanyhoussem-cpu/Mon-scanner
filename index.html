@@ -2,11 +2,11 @@
 <html lang="fr"><head><link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon Scanner">
-<meta name="application-version" content="2026-12-05-print-v14">
+<meta name="application-version" content="2026-12-05-autocomplete-v15">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro — Gestion</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#183047;font:15px Arial,sans-serif}header{background:#123d68;color:#fff;padding:17px;text-align:center}h1{margin:0;font-size:24px}header p{margin:7px 0 0}main{max-width:760px;margin:auto;padding:12px}.card{background:white;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #0001}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}button{border:0;border-radius:9px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer}nav button{background:white;color:#123d68}nav button.active,.blue{background:#123d68;color:white}.green{background:#15804e;color:white}.gray{background:#e8edf2;color:#223a51}.red{background:#bd3939;color:white}.full{width:100%;margin-top:10px}.hidden{display:none!important}h2{font-size:19px;margin:0 0 12px}label{display:block;font-weight:bold;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #ccd6df;border-radius:9px;font-size:16px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.product{border:1px solid #dbe4ed;border-radius:10px;padding:12px;margin:9px 0}.small{font-size:13px;color:#617285;margin-top:6px}.price{color:#087044;font-weight:bold}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#eaf2fa;padding:12px;border-radius:10px}.stat b{display:block;font-size:20px;margin-top:6px}.notice{background:#fff4d8;padding:10px;border-radius:8px;font-size:13px;line-height:1.5}.error{background:#ffe4e4;color:#8a1c1c;padding:10px;border-radius:8px;white-space:pre-wrap}.ok{background:#e3f5eb;color:#08633b;padding:10px;border-radius:8px}#reader{width:100%}button:disabled{opacity:.55} .flex{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
- .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V14 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
+ .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V15 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
 <div id="message" class="hidden" role="status"></div>
 <section id="loginPage" class="card"><h2>🔐 Connexion</h2><p class="small">Connectez-vous avec l'adresse du compte Supabase et son mot de passe.</p><label>Adresse e-mail du compte</label><input id="email" type="email" autocomplete="username" placeholder="adresse@gmail.com"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password"><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:15px"><input id="rememberV13" type="checkbox" style="width:auto" checked> Se souvenir de moi</label><button class="green full" id="loginBtn" onclick="login()">Se connecter</button><p class="notice">Les comptes vendeuse utilisent pour le moment leur adresse Gmail avec +vendeuse1, +vendeuse2, etc. La connexion par simple nom d'utilisateur sera ajoutée après configuration.</p></section>
 <div id="app" class="hidden"><div class="card flex"><div><b id="who"></b><div class="small" id="role"></div></div><div><button class="gray" onclick="refresh()">🔄 Actualiser</button> <button class="red" onclick="logout()">Déconnexion</button></div></div>
@@ -243,7 +243,7 @@ async function sale(){
  }catch(e){msg('Vente refusée : '+errorText(e),true);await refresh()}
  finally{busy=false}
 }
-async function scan(t){if(typeof Html5Qrcode==='undefined')return msg('Scanner indisponible. Vérifiez Internet.',true);await stopScan();scanTarget=t;$('scanPanel').classList.remove('hidden');$('scanPanel').scrollIntoView({behavior:'smooth'});try{scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:150}},async decoded=>{const target=scanTarget;if(!target)return;$(target+'Code').value=decoded;await stopScan();if(target==='a'||target==='v')lookup(target);if(target==='bcBarcode')bcFindBarcode();if(target==='p'){const p=product(decoded);if(p)editProduct(p.id)}},()=>{})}catch(e){msg('Caméra indisponible. Autorisez la caméra dans Safari.',true);await stopScan()}}
+async function scan(t){if(typeof Html5Qrcode==='undefined')return msg('Scanner indisponible. Vérifiez Internet.',true);await stopScan();scanTarget=t;$('scanPanel').classList.remove('hidden');$('scanPanel').scrollIntoView({behavior:'smooth'});try{scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:150}},async decoded=>{const target=scanTarget;if(!target)return;$(target==='bcBarcode'?'bcBarcode':target+'Code').value=decoded;await stopScan();if(target==='a'||target==='v')lookup(target);if(target==='bcBarcode'){bcFindBarcode();showCurrentOrderUnitPrice();}if(target==='r')document.dispatchEvent(new Event('v15ReturnScan'));if(target==='p'){const p=product(decoded);if(p)editProduct(p.id)}},()=>{})}catch(e){msg('Caméra indisponible. Autorisez la caméra dans Safari.',true);await stopScan()}}
 async function stopScan(){scanTarget=null;if(scanner){const s=scanner;scanner=null;try{if(s.isScanning)await s.stop()}catch(e){}try{s.clear()}catch(e){}}$('scanPanel').classList.add('hidden')}
 function isoToday(){return new Date().toLocaleDateString('en-CA')}
 function monthBounds(){const m=$('fMonth').value||isoToday().slice(0,7);const [y,mo]=m.split('-').map(Number);return [m+'-01',new Date(Date.UTC(y,mo,1)).toISOString().slice(0,10)]}
@@ -1247,6 +1247,8 @@ async function bcCreate() {
   const customerId = Number($('bcClient').value);
 
   const productId = Number($('bcProduct').value);
+  const typedCode=$('bcBarcode').value.trim();
+  if(typedCode && !products.some(p=>String(p.id)===String(productId)&&String(p.barcode).trim()===typedCode)) return msg('Sélectionnez une proposition de produit ou effacez la recherche.',true);
 
   const quantity = Number($('bcQty').value);
 
@@ -2271,6 +2273,51 @@ if(sb)sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')setTimeout(()=
  };
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay){e.preventDefault();closePrint();}});
  new MutationObserver(()=>{if(overlay&&$('app').classList.contains('hidden'))closePrint();}).observe($('app'),{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<style>
+.v15Suggestions{margin:5px 0 10px;border:1px solid #ccd6df;border-radius:9px;max-height:260px;overflow:auto;background:white}
+.v15Suggestions button{display:block;width:100%;text-align:left;background:white;color:#183047;border-radius:0;border-bottom:1px solid #e2e8ef;font-size:15px;min-height:48px;padding:10px;overflow-wrap:anywhere}
+.v15Suggestions button:focus{outline:2px solid #123d68;outline-offset:-2px;background:#eaf2fa}
+.v15Suggestions button small{display:block;color:#617285;margin-top:4px;font-weight:normal}
+.v15Suggestions .small{padding:10px;margin:0}
+</style>
+<script>
+(function(){
+ const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const configs=[['aCode','a'],['vCode','v'],['rCode','r'],['bcBarcode','bc'],['spProduct','sp']];
+ const panels=[];
+ for(const [id,kind] of configs){
+  const field=$(id);if(!field)continue;
+  field.placeholder=kind==='sp'?'Nom du produit (libre ou proposé)':'Nom du produit ou code-barres';field.setAttribute('autocomplete','off');
+  const label=field.closest('.row')?.previousElementSibling||field.previousElementSibling;
+  if(label?.tagName==='LABEL'&&kind!=='sp')label.textContent='Rechercher un produit (nom ou code-barres)';
+  const panel=document.createElement('div');panel.className='v15Suggestions hidden';panel.setAttribute('aria-label','Propositions de produits');
+  (field.closest('.row')||field).insertAdjacentElement('afterend',panel);panels.push(panel);
+  const close=()=>{panel.classList.add('hidden');panel.replaceChildren();};
+  const choose=p=>{field.value=kind==='sp'?String(p.name):String(p.barcode);close();
+   if(kind==='a'||kind==='v')lookup(kind);
+   if(kind==='bc'){ $('bcProduct').value=String(p.id);showCurrentOrderUnitPrice(); }
+   if(kind==='r')field.title=String(p.name);
+  };
+  function show(){close();if(!currentUser)return;const query=normalize(field.value);if(!query)return;
+   const exact=products.find(p=>String(p.barcode).trim()===field.value.trim());
+   if(kind==='bc'&&exact){$('bcProduct').value=String(exact.id);showCurrentOrderUnitPrice();}
+   if(kind==='a'&&!exact)$('aPrice').value='';
+   const words=query.split(/\s+/);const matches=products.filter(p=>!p.archived&&words.every(w=>normalize(p.name+' '+p.barcode).includes(w))).sort((a,b)=>Number(normalize(b.name).startsWith(query))-Number(normalize(a.name).startsWith(query))||String(a.name).localeCompare(String(b.name),'fr'));
+   for(const p of matches.slice(0,30)){const b=document.createElement('button');b.type='button';const name=document.createElement('strong');name.textContent=p.name;const meta=document.createElement('small');meta.textContent='Code : '+p.barcode+' • Stock : '+p.stock_quantity+' • Prix : '+money(finalPrice(p))+' • Remise : '+Number(p.discount_percent||0)+' %';b.append(name,meta);b.addEventListener('click',()=>choose(p));panel.appendChild(b);}
+   if(!matches.length){const note=document.createElement('div');note.className='small';note.textContent=kind==='sp'?'Aucun produit existant — vous pouvez conserver cette description.':'Aucun produit trouvé.';panel.appendChild(note);}
+   if(matches.length>30){const note=document.createElement('div');note.className='small';note.textContent='Précisez votre recherche pour afficher les autres résultats.';panel.appendChild(note);}
+   panel.classList.remove('hidden');
+  }
+  field.addEventListener('input',show);field.addEventListener('focus',show);
+  field.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='ArrowDown'&&!panel.classList.contains('hidden')){e.preventDefault();panel.querySelector('button')?.focus();}});
+  document.addEventListener('click',e=>{if(e.target!==field&&!panel.contains(e.target))close();});
+  if(kind==='bc')$('bcProduct').addEventListener('change',()=>{field.value='';close();});
+ }
+ const oldTab=window.tab;window.tab=function(){panels.forEach(p=>{p.classList.add('hidden');p.replaceChildren();});return oldTab.apply(this,arguments);};
+ const oldLogout=window.logout;window.logout=function(){panels.forEach(p=>{p.classList.add('hidden');p.replaceChildren();});return oldLogout.apply(this,arguments);};
 })();
 </script>
 </body></html>
