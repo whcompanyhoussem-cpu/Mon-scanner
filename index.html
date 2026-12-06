@@ -2,11 +2,11 @@
 <html lang="fr"><head><link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon Scanner">
-<meta name="application-version" content="2026-12-06-dashboard-v23.2">
+<meta name="application-version" content="2026-12-06-v23.4-test">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro — Gestion</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#183047;font:15px Arial,sans-serif}header{background:#123d68;color:#fff;padding:17px;text-align:center}h1{margin:0;font-size:24px}header p{margin:7px 0 0}main{max-width:760px;margin:auto;padding:12px}.card{background:white;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #0001}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}button{border:0;border-radius:9px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer}nav button{background:white;color:#123d68}nav button.active,.blue{background:#123d68;color:white}.green{background:#15804e;color:white}.gray{background:#e8edf2;color:#223a51}.red{background:#bd3939;color:white}.full{width:100%;margin-top:10px}.hidden{display:none!important}h2{font-size:19px;margin:0 0 12px}label{display:block;font-weight:bold;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #ccd6df;border-radius:9px;font-size:16px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.product{border:1px solid #dbe4ed;border-radius:10px;padding:12px;margin:9px 0}.small{font-size:13px;color:#617285;margin-top:6px}.price{color:#087044;font-weight:bold}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#eaf2fa;padding:12px;border-radius:10px}.stat b{display:block;font-size:20px;margin-top:6px}.notice{background:#fff4d8;padding:10px;border-radius:8px;font-size:13px;line-height:1.5}.error{background:#ffe4e4;color:#8a1c1c;padding:10px;border-radius:8px;white-space:pre-wrap}.ok{background:#e3f5eb;color:#08633b;padding:10px;border-radius:8px}#reader{width:100%}button:disabled{opacity:.55} .flex{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
- .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V23 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
+ .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V23.4.1 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
 <div id="message" class="hidden" role="status"></div>
 <section id="loginPage" class="card"><h2>🔐 Connexion</h2><p class="small">Connectez-vous avec l'adresse du compte Supabase et son mot de passe.</p><label>Adresse e-mail du compte</label><input id="email" type="email" autocomplete="username" placeholder="adresse@gmail.com"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password"><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:15px"><input id="rememberV13" type="checkbox" style="width:auto" checked> Se souvenir de moi</label><button class="green full" id="loginBtn" onclick="login()">Se connecter</button><p class="notice">Les comptes vendeuse utilisent pour le moment leur adresse Gmail avec +vendeuse1, +vendeuse2, etc. La connexion par simple nom d'utilisateur sera ajoutée après configuration.</p></section>
 <div id="app" class="hidden"><div class="card flex"><div><b id="who"></b><div class="small" id="role"></div></div><div><button class="gray" onclick="refresh()">🔄 Actualiser</button> <button class="red" onclick="logout()">Déconnexion</button></div></div>
@@ -83,7 +83,9 @@ document.getElementById('rememberV13').checked=rememberV13;
 try{if(rememberV13)document.getElementById('email').value=localStorage.getItem(emailKeyV13)||'';}catch{}
 
 const $=id=>document.getElementById(id);let currentUser=null,profile=null,admin=false,products=[],movements=[],scanner=null,scanTarget=null,busy=false,expenses=[],payroll=[],returnRows=[];
-const money=n=>(Number(n)||0).toFixed(3)+' TND';
+function decimal235(v){if(typeof v==='number')return Number.isFinite(v)?v:NaN;const t=String(v??'').trim().replace(/[\s\u00a0\u202f]/g,'').replace(',','.');if(t==='')return 0;return /^-?\d+(?:\.\d+)?$/.test(t)?Number(t):NaN;}
+function fmt235(v,d=3){if(v===null||v===undefined||v==='')return '—';const n=Number(v);return Number.isFinite(n)?n.toLocaleString('fr-FR',{useGrouping:false,minimumFractionDigits:0,maximumFractionDigits:d}):'—';}
+const money=n=>Number.isFinite(Number(n))?Number(n).toLocaleString('fr-FR',{useGrouping:false,minimumFractionDigits:3,maximumFractionDigits:3})+' TND':'—';
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(t,error=false){const e=$('message');e.textContent=t;e.className=error?'error':'ok';e.scrollIntoView({behavior:'smooth',block:'nearest'});}function clearMsg(){$('message').className='hidden'}
 function errorText(e){return e?.message||String(e||'Erreur inconnue')}
@@ -142,22 +144,22 @@ async function boot(){
  })();
  try{return await bootTaskV13;}finally{bootTaskV13=null;}
 }
-async function refresh(){clearMsg();try{let r;if(admin){r=await sb.rpc('admin_products')}else{r=await sb.from('employee_products').select('id,barcode,name,sale_price,discount_percent,stock_quantity').order('name')}if(r.error)throw r.error;products=await attachCommercialV18((r.data||[]).filter(p=>!p.archived).sort((a,b)=>a.name.localeCompare(b.name)));if(admin){const m=await sb.from('stock_movements').select('id,product_id,movement_type,quantity,unit_price,created_at,cost_at_sale').order('created_at',{ascending:false}).limit(500);if(m.error)throw m.error;movements=m.data||[];await loadCloudMovementClients();await syncLocalMovementClients()}else movements=[];render()}catch(e){msg('Chargement impossible : '+errorText(e),true)}}
+async function refresh(){clearMsg();try{let r;if(admin){r=await sb.rpc('admin_products')}else{r=await sb.rpc('staff_products_v234')}if(r.error)throw r.error;products=await attachCommercialV18((r.data||[]).filter(p=>!p.archived).sort((a,b)=>a.name.localeCompare(b.name)));if(admin){const m=await sb.from('stock_movements').select('id,product_id,movement_type,quantity,unit_price,created_at,cost_at_sale').order('created_at',{ascending:false}).limit(500);if(m.error)throw m.error;movements=m.data||[];await loadCloudMovementClients();await syncLocalMovementClients()}else movements=[];render()}catch(e){msg('Chargement impossible : '+errorText(e),true)}}
 function tab(id){if(!admin&&['achat','vente','produits','historique','finances','charges','salaires','donnees'].includes(id))return;document.querySelectorAll('.page').forEach(e=>e.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));stopScan();render();if(id==='charges')loadFinance();if(id==='retours')loadReturns();if(id==='vente')loadSaleCustomers();if(id==='documents')void loadDocumentContacts()}
 function render(){renderStock();if(admin){renderProducts();renderHistory()}}
 function finalPrice(p){return Number(p.sale_price)*(1-Number(p.discount_percent)/100)}
 function commercialLabelV18(p){return p.commercial_active===true?'Actif':p.commercial_active===false?'Inactif':'Statut indisponible';}
 async function attachCommercialV18(rows){const r=await sb.rpc('product_commercial_status_v18');if(r.error)throw Error('Statuts commerciaux indisponibles : '+errorText(r.error));const map=new Map((r.data||[]).map(p=>[String(p.id),p.commercial_active]));return rows.map(p=>({...p,commercial_active:map.get(String(p.id))??null}));}
-function product(code){return products.find(p=>p.barcode===String(code||'').trim())}
-function renderStock(){$('sProducts').textContent=products.length;$('sPieces').textContent=products.reduce((s,p)=>s+Number(p.stock_quantity),0);if(admin){$('sValue').textContent=money(products.reduce((s,p)=>s+Number(p.stock_quantity)*Number(p.purchase_price||0),0));const sales=movements.filter(m=>m.movement_type==='sale');const priced=sales.filter(m=>m.cost_at_sale!==null&&m.cost_at_sale!==undefined);$('sProfit').textContent=money(priced.reduce((sum,m)=>sum+Number(m.quantity)*(Number(m.unit_price)-Number(m.cost_at_sale)),0));const note=$('stockProfitNote');if(note)note.textContent='Bénéfice confirmé sur '+priced.length+' vente(s) suivie(s) parmi les '+movements.length+' derniers mouvements chargés. '+(sales.length-priced.length)+' vente(s) ancienne(s) sans coût historique. Le total de toutes les ventes est disponible dans Finances par mois.'}const q=$('search').value.toLowerCase();const list=products.filter(p=>(p.name.toLowerCase().includes(q)||p.barcode.toLowerCase().includes(q))&&($('stockFilterV18').value==='all'||($('stockFilterV18').value==='available'?Number(p.stock_quantity)>0:Number(p.stock_quantity)<=0)));$('stockList').innerHTML=list.length?list.map(p=>`<div class="product"><strong>${safe(p.name)}</strong><div class="small">Code : ${safe(p.barcode)}</div><div>Statut commercial : <b>${commercialLabelV18(p)}</b></div><div>Stock : <b>${Number(p.stock_quantity)} ${p.sale_unit==='meter'?'m':p.sale_unit==='piece'?'pièce(s)':'unité(s)'}</b> — ${Number(p.stock_quantity)>0?'Disponible':'Rupture de stock'}</div><div>Prix : ${money(p.sale_price)}</div><div>Remise : ${Number(p.discount_percent)}%</div><div class="price">Prix final : ${money(finalPrice(p))}</div>${admin?`<div class="small">Coût moyen : ${money(p.purchase_price)}</div><div class="actionBar"><button class="gray" onclick="correctStock(${Number(p.id)})">✏️ Corriger le stock</button><button class="green" onclick="shareProduct(${Number(p.id)})">📲 WhatsApp</button><button class="blue" onclick="printProduct(${Number(p.id)})">🖨️ Imprimer A4</button></div>`:''}</div>`).join(''):'<p>Aucun produit.</p>'}
-function renderProducts(){const f=$('productFilterV18').value;const rows=products.filter(p=>f==='all'||(f==='active'?p.commercial_active===true:p.commercial_active===false));$('productList').innerHTML=rows.length?rows.map(p=>`<div class="product"><strong>${safe(p.name)}</strong><div class="small">${safe(p.barcode)}</div><div>Prix : ${money(p.sale_price)} • Remise : ${Number(p.discount_percent||0)} %</div><div>Statut commercial : <b>${commercialLabelV18(p)}</b></div><div class="actionBar"><button class="gray" onclick="editProduct(${Number(p.id)})">✏️ Modifier la fiche</button><button class="green" onclick="shareProduct(${Number(p.id)})">📲 WhatsApp</button><button class="blue" onclick="printProduct(${Number(p.id)})">🖨️ Imprimer A4</button><button class="blue" onclick="printBarcode(${Number(p.id)})">🏷️ Code-barres</button></div></div>`).join(''):'<p>Aucun produit.</p>'}
+function product(code){const k=String(code??'').trim();return k?products.find(p=>p.barcode===k)||products.find(p=>!p.barcode&&p.name===k):undefined}
+function renderStock(){$('sProducts').textContent=products.length;$('sPieces').textContent=fmt235(products.reduce((s,p)=>s+Number(p.stock_quantity),0));if(admin){$('sValue').textContent=money(products.reduce((s,p)=>s+Number(p.stock_quantity)*Number(p.purchase_price||0),0));const sales=movements.filter(m=>m.movement_type==='sale');const priced=sales.filter(m=>m.cost_at_sale!==null&&m.cost_at_sale!==undefined);$('sProfit').textContent=money(priced.reduce((sum,m)=>sum+Number(m.quantity)*(Number(m.unit_price)-Number(m.cost_at_sale)),0));const note=$('stockProfitNote');if(note)note.textContent='Bénéfice confirmé sur '+priced.length+' vente(s) suivie(s) parmi les '+movements.length+' derniers mouvements chargés. '+(sales.length-priced.length)+' vente(s) ancienne(s) sans coût historique. Le total de toutes les ventes est disponible dans Finances par mois.'}const q=$('search').value.toLowerCase();const list=products.filter(p=>(p.name.toLowerCase().includes(q)||String(p.barcode??'').toLowerCase().includes(q))&&($('stockFilterV18').value==='all'||($('stockFilterV18').value==='available'?Number(p.stock_quantity)>0:Number(p.stock_quantity)<=0)));$('stockList').innerHTML=list.length?list.map(p=>`<div class="product"><strong>${safe(p.name)}</strong><div class="small">Code : ${safe(p.barcode)}</div><div>Statut commercial : <b>${commercialLabelV18(p)}</b></div><div>Stock : <b>${fmt235(Number(p.stock_quantity))} ${p.sale_unit==='meter'?'m':p.sale_unit==='piece'?'pièce(s)':'unité(s)'}</b> — ${Number(p.stock_quantity)>0?'Disponible':'Rupture de stock'}</div><div>Prix : ${money(p.sale_price)}</div><div class="small">Remise et prix net : selon quantité, calculés à la vente.</div><div>${safe(p.category_name||'Non classé')} · ${safe(p.product_format||'')}${p.meters_per_carton?' • '+Math.floor(p.stock_quantity/p.meters_per_carton)+' cartons complets':''}</div>${admin?`<div class="small">Coût moyen : ${money(p.purchase_price)}</div><div class="actionBar"><button class="gray" onclick="correctStock(${Number(p.id)})">✏️ Corriger le stock</button><button class="green" onclick="shareProduct(${Number(p.id)})">📲 WhatsApp</button><button class="blue" onclick="printProduct(${Number(p.id)})">🖨️ Imprimer A4</button></div>`:''}</div>`).join(''):'<p>Aucun produit.</p>'}
+function renderProducts(){const f=$('productFilterV18').value;const rows=products.filter(p=>f==='all'||(f==='active'?p.commercial_active===true:p.commercial_active===false));$('productList').innerHTML=rows.length?rows.map(p=>`<div class="product"><strong>${safe(p.name)}</strong><div class="small">${safe(p.barcode)}</div><div>Prix : ${money(p.sale_price)} • ${safe(p.category_name||"Non classé")} / ${safe(p.product_format||"")}</div><div>Statut commercial : <b>${commercialLabelV18(p)}</b></div><div class="actionBar"><button class="gray" onclick="editProduct(${Number(p.id)})">✏️ Modifier la fiche</button><button class="green" onclick="shareProduct(${Number(p.id)})">📲 WhatsApp</button><button class="blue" onclick="printProduct(${Number(p.id)})">🖨️ Imprimer A4</button><button class="blue" onclick="printBarcode(${Number(p.id)})">🏷️ Code-barres</button></div></div>`).join(''):'<p>Aucun produit.</p>'}
 function renderHistory(){
  $('historyList').innerHTML=movements.length?movements.map(m=>{
   const p=products.find(x=>x.id===m.product_id);
   const type=m.movement_type==='purchase'?'Achat':m.movement_type==='sale'?'Vente':String(m.movement_type);
   return `<div class="product"><b>${type==='Achat'?'🛒':'💰'} ${safe(type)} : ${safe(p?.name||'Produit #'+m.product_id)}</b>
   <div class="small">${safe(new Date(m.created_at).toLocaleString('fr-FR'))} · N° ${safe(m.id)}</div>
-  <div>Quantité : ${Number(m.quantity)} • Prix : ${money(m.unit_price)} • Total : ${money(Number(m.quantity)*Number(m.unit_price))}</div>
+  <div>Quantité : ${fmt235(Number(m.quantity))} • Prix : ${money(m.unit_price)} • Total : ${money(Number(m.quantity)*Number(m.unit_price))}</div>
   ${m.movement_type==='sale'?`<div class="small">${m.cost_at_sale===null||m.cost_at_sale===undefined?'Coût moyen au moment de la vente : non enregistré (vente ancienne)':'Coût moyen au moment de la vente : '+money(m.cost_at_sale)+' • Bénéfice brut : '+money(Number(m.quantity)*(Number(m.unit_price)-Number(m.cost_at_sale)))}</div>`:''}
   <div class="actionBar"><button class="gray" onclick="movementChangeNotice(${Number(m.id)},'corriger')">✏️ Corriger</button>
   <button class="red" onclick="movementChangeNotice(${Number(m.id)},'supprimer')">🗑️ Supprimer</button>
@@ -169,7 +171,7 @@ function renderHistory(){
 }
 function resetForm(){closeProductsV17('produits');['oldId','pCode','pName','pPrice'].forEach(id=>$(id).value='');$('pDiscount').value='0';$('saleUnit').value='meter';$('commercialV18').value='true';$('pSelectionV16').textContent='Nouveau produit'}
 function editProduct(id){closeProductsV17('produits');const p=products.find(x=>String(x.id)===String(id));if(!p)return;$('oldId').value=p.id;$('pCode').value=p.barcode;$('pName').value=p.name;$('pPrice').value=p.sale_price;$('pDiscount').value=p.discount_percent; $('saleUnit').value=['meter','piece'].includes(p.sale_unit)?p.sale_unit:''; $('commercialV18').value=String(p.commercial_active===true); $('pSelectionV16').textContent='Modification : '+p.name+($('saleUnit').value?'':' • Vérifiez l’unité de vente.');tab('produits');scrollTo(0,0)}
-async function saveProduct(){if(!admin)return;if(!['meter','piece'].includes($('saleUnit').value))return msg('Choisissez l’unité de vente.',true);const id=Number($('oldId').value),barcode=$('pCode').value.trim(),name=$('pName').value.trim(),price=Number($('pPrice').value),discount=Number($('pDiscount').value);if(!barcode||!name||$('pPrice').value===''||!Number.isFinite(price)||price<0||!Number.isFinite(discount)||discount<0||discount>100)return msg('Informations produit invalides.',true);const payload=
+async function saveProduct(){if(!admin)return;if(!['meter','piece'].includes($('saleUnit').value))return msg('Choisissez l’unité de vente.',true);const id=decimal235($('oldId').value),barcode=$('pCode').value.trim(),name=$('pName').value.trim(),price=decimal235($('pPrice').value),discount=decimal235($('pDiscount').value);if(!barcode||!name||$('pPrice').value===''||!Number.isFinite(price)||price<0||!Number.isFinite(discount)||discount<0||discount>100)return msg('Informations produit invalides.',true);const payload=
 {barcode,name,sale_price:price,discount_percent:discount,sale_unit:$('saleUnit').value,commercial_active:$('commercialV18').value==='true'};try{const r=id?await sb.from('products').update(payload).eq('id',id):await sb.from('products').insert(payload);if(r.error)throw r.error;resetForm();await refresh();msg('Produit enregistré.')}catch(e){msg('Produit non enregistré : '+errorText(e),true)}}
 async function deleteProduct(id){
  if(!admin||busy)return;
@@ -182,15 +184,15 @@ async function deleteProduct(id){
   const r=await sb.from('products').update({archived:true}).eq('id',p.id).select('id');
   if(r.error)throw r.error;
   if(!r.data||r.data.length!==1)throw Error('Suppression non autorisée ou non effectuée. Vérifiez les permissions Supabase.');
-  if(Number($('oldId').value)===Number(id))resetForm();
+  if(decimal235($('oldId').value)===Number(id))resetForm();
   await refresh();
   msg('Produit supprimé : '+p.name+'.');
  }catch(e){msg('Suppression impossible : '+errorText(e)+'. Vérifiez les références aux mouvements et les autorisations Supabase.',true)}
  finally{busy=false}
 }
-function lookup(t){if(t==='a')closeProductsV17('achat');const p=product($(t+'Code').value);if(t==='a'&&$('aSearchV16'))$('aSearchV16').value=p?String(p.name):'';$(t+'Found').textContent=p?p.name+' | Stock : '+p.stock_quantity:'Produit non trouvé';if(t==='a'&&p)$('aPrice').value=p.purchase_price??'';if(t==='v')$('saleInfo').textContent=p?'Prix final : '+money(finalPrice(p))+' | Stock disponible : '+p.stock_quantity:'Scannez un produit existant.'}
-function qty(id){const n=Number($(id).value);return Number.isSafeInteger(n)&&n>0?n:null}
-async function purchase(){if(!admin||busy)return;const p=product($('aCode').value),q=qty('aQty'),cost=Number($('aPrice').value);if(!p||!q||$('aPrice').value===''||!Number.isFinite(cost)||cost<0)return msg('Vérifiez le produit, la quantité et le coût.',true);busy=true;try{const r=await sb.rpc('record_purchase',{p_product_id:p.id,p_quantity:q,p_unit_cost:cost});if(r.error)throw r.error;$('aCode').value='';$('aQty').value='1';$('aPrice').value='';$('aFound').textContent='';await refresh();msg('Achat enregistré. Stock augmenté.')}catch(e){msg('Achat refusé : '+errorText(e),true)}finally{busy=false}}
+function lookup(t){if(t==='a')closeProductsV17('achat');const p=product($(t+'Code').value);if(t==='a'&&$('aSearchV16'))$('aSearchV16').value=p?String(p.name):'';$(t+'Found').textContent=p?p.name+' | Stock : '+fmt235(p.stock_quantity):'Produit non trouvé';if(t==='a'&&p)$('aPrice').value=p.purchase_price??'';if(t==='v')$('saleInfo').textContent=p?'Prix de base : '+money(p.sale_price)+' | Stock disponible : '+p.stock_quantity:'Scannez un produit existant.'}
+function qty(id){const n=decimal235($(id).value);return Number.isFinite(n)&&n>0&&Math.abs(n*1000-Math.round(n*1000))<1e-6?n:null}
+async function purchase(){if(!admin||busy)return;const p=product($('aCode').value),q=qty('aQty'),cost=decimal235($('aPrice').value);if(!p||!q||$('aPrice').value===''||!Number.isFinite(cost)||cost<0)return msg('Vérifiez le produit, la quantité et le coût.',true);busy=true;try{const r=await sb.rpc('record_purchase',{p_product_id:p.id,p_quantity:q,p_unit_cost:cost});if(r.error)throw r.error;$('aCode').value='';$('aQty').value='1';$('aPrice').value='';$('aFound').textContent='';await refresh();msg('Achat enregistré. Stock augmenté.')}catch(e){msg('Achat refusé : '+errorText(e),true)}finally{busy=false}}
 // Customers are synced from the existing Bon de commande customer table.
 // A sale/customer association is saved only when the new movement can be
 // identified unambiguously; no product-based guessing for historical sales.
@@ -215,10 +217,11 @@ async function sale(){
  if(!admin)return msg('Vente réservée à l’administrateur.',true);
  if(busy)return;
  const p=product($('vCode').value),q=qty('vQty');
- if(!p||!q)return msg('Vérifiez le produit et la quantité.',true);
+ if(!p||!q)return msg('Vérifiez le produit et la quantité. Trois décimales maximum.',true);
  if(p.commercial_active!==true)return msg('Produit non commercialisé ou statut indisponible.',true);
  if(q>Number(p.stock_quantity))return msg('Stock insuffisant. Actualisez pour vérifier.',true);
- const chosen=saleCustomers.find(c=>String(c.id)===String($('saleCustomer').value));
+ let quote;try{quote=await quote234(p.id,q);}catch(e){return msg(errorText(e),true);}if(!quote.stock_sufficient)return msg('Stock disponible insuffisant.',true);if(!confirm(quoteText234(quote)+'\nConfirmer la vente ?'))return;
+  const chosen=saleCustomers.find(c=>String(c.id)===String($('saleCustomer').value));
  // Snapshot old IDs first, so later matching cannot accidentally claim a prior sale.
  let beforeIds=null;
  if(chosen&&admin){
@@ -227,14 +230,14 @@ async function sale(){
  }
  busy=true;
  try{
-  const r=await sb.rpc('record_sale',{p_product_id:p.id,p_quantity:q});
+  const r=await sb.rpc('record_sale_v234',{p_product_id:p.id,p_quantity:q,p_expected_quantity:quote.actual_quantity,p_expected_unit_price:quote.net_unit_price});
   if(r.error)throw r.error;
-  const total=finalPrice(p)*q;
+  const total=Number(quote.total_ttc);
   let linked=false;
   if(chosen&&beforeIds){
    const after=await sb.from('stock_movements').select('id,quantity,unit_price,created_at').eq('movement_type','sale').eq('product_id',p.id).order('id',{ascending:false}).limit(10);
    if(!after.error){
-    const fresh=(after.data||[]).filter(x=>!beforeIds.has(String(x.id))&&Number(x.quantity)===Number(q));
+    const fresh=(after.data||[]).filter(x=>!beforeIds.has(String(x.id))&&Number(x.quantity)===Number(quote.actual_quantity));
     if(fresh.length===1){
      const link={sourceMovementId:fresh[0].id,customerId:chosen.id,orderId:'',client:chosen.name,address:chosen.delivery_address||'',phone:chosen.phone||'',email:''};rememberMovementClient(link);await saveCloudMovementClient(link);linked=true;
     }
@@ -280,12 +283,12 @@ function renderDailyVariableSummary(){
  (days.length?days.map(day=>'<div>'+safe(day)+' : <b>'+money(byDay[day])+'</b></div>').join(''):'<div class="small">Aucun achat quotidien variable ce mois.</div>')+
  '<div class="small">Inclus dans Dépenses et déduit une seule fois du bénéfice net, si celui-ci est calculable.</div>';
 }
-async function addExpense(){if(!admin)return;const label=$('eLabel').value.trim(),amount=Number($('eAmount').value);if(!label||!$('eCategory').value||!Number.isFinite(amount)||amount<=0||!$('eDate').value)return msg('Complétez la dépense.',true);const r=await sb.from('business_expenses').insert({label,amount,expense_date:$('eDate').value,category:'autre',category_v21:$('eCategory').value,recurring:$('eRecurring').checked});if(r.error)return msg(errorText(r.error),true);$('eLabel').value='';$('eAmount').value='';await loadFinance();msg('Dépense enregistrée.')}
-async function addPayroll(){if(!admin)return;const employee_name=$('payName').value.trim(),amount=Number($('payAmount').value);if(!employee_name||!Number.isFinite(amount)||amount<=0||!$('payDate').value)return msg('Complétez le salaire.',true);const r=await sb.from('salary_payments').insert({employee_name,amount,paid_on:$('payDate').value});if(r.error)return msg(errorText(r.error),true);$('payName').value='';$('payAmount').value='';await loadFinance();msg('Salaire enregistré.')}
+async function addExpense(){if(!admin)return;const label=$('eLabel').value.trim(),amount=decimal235($('eAmount').value);if(!label||!$('eCategory').value||!Number.isFinite(amount)||amount<=0||!$('eDate').value)return msg('Complétez la dépense.',true);const r=await sb.from('business_expenses').insert({label,amount,expense_date:$('eDate').value,category:'autre',category_v21:$('eCategory').value,recurring:$('eRecurring').checked});if(r.error)return msg(errorText(r.error),true);$('eLabel').value='';$('eAmount').value='';await loadFinance();msg('Dépense enregistrée.')}
+async function addPayroll(){if(!admin)return;const employee_name=$('payName').value.trim(),amount=decimal235($('payAmount').value);if(!employee_name||!Number.isFinite(amount)||amount<=0||!$('payDate').value)return msg('Complétez le salaire.',true);const r=await sb.from('salary_payments').insert({employee_name,amount,paid_on:$('payDate').value});if(r.error)return msg(errorText(r.error),true);$('payName').value='';$('payAmount').value='';await loadFinance();msg('Salaire enregistré.')}
 async function deleteFinance(table,id){if(!admin||!confirm('Supprimer cet enregistrement ?'))return;const r=await sb.from(table).delete().eq('id',id);if(r.error)return msg(errorText(r.error),true);await loadFinance();msg('Enregistrement supprimé.')}
 async function requestReturn(){if(busy)return;const p=product($('rCode').value),q=qty('rQty'),reason=$('rReason').value.trim();if(!p||!q||!reason)return msg('Vérifiez le produit, la quantité et le motif.',true);busy=true;try{const r=await sb.rpc('create_return_request',{p_product_id:p.id,p_quantity:q,p_return_type:$('rType').value,p_reason:reason});if(r.error)throw r.error;$('rCode').value='';$('rQty').value='1';$('rReason').value='';await loadReturns();msg('Demande envoyée. En attente de validation du directeur.')}catch(e){msg('Retour non envoyé : '+errorText(e),true)}finally{busy=false}}
-async function decideReturn(id,approved){if(!admin||busy)return;let refund=0;if(approved){const row=returnRows.find(r=>Number(r.id)===id);if(row?.return_type==='refund'){const val=prompt('Montant remboursé manuellement en TND (0 si aucun) :','0');if(val===null)return;refund=Number(val);if(!Number.isFinite(refund)||refund<0)return msg('Montant invalide.',true)}if(!confirm('Confirmer la validation ? Le stock sera augmenté.'))return}else if(!confirm('Refuser cette demande ?'))return;busy=true;try{const r=await sb.rpc('decide_return_request',{p_request_id:id,p_approve:approved,p_refund_amount:refund});if(r.error)throw r.error;await refresh();await loadReturns();msg(approved?'Retour approuvé et stock mis à jour. Remboursement à effectuer manuellement.':'Retour refusé.')}catch(e){msg('Décision impossible : '+errorText(e),true)}finally{busy=false}}
-async function loadReturns(){try{const r=await sb.rpc('list_return_requests');if(r.error)throw r.error;returnRows=r.data||[];$('returnList').innerHTML=returnRows.map(x=>`<div class="product"><b>${safe(x.product_name||'Produit')} — ${Number(x.quantity)} pièce(s)</b><div class="small">${safe(x.return_type==='refund'?'Remboursement':'Échange')} • ${safe(x.status)} • ${safe(new Date(x.created_at).toLocaleString('fr-FR'))}</div><div>Motif : ${safe(x.reason)}</div>${admin&&x.status==='pending'?`<div class="row" style="margin-top:8px"><button class="green" onclick="decideReturn(${Number(x.id)},true)">Approuver</button><button class="red" onclick="decideReturn(${Number(x.id)},false)">Refuser</button></div>`:''}${admin&&x.status==='approved'?`<div class="small">Remboursement déclaré : ${money(x.refund_amount||0)}</div>`:''}</div>`).join('')||'<p>Aucune demande.</p>'}catch(e){msg('Retours indisponibles : exécutez d’abord le script SQL fourni. '+errorText(e),true)}}
+async function decideReturn(id,approved){if(!admin||busy)return;let refund=0;if(approved){const row=returnRows.find(r=>Number(r.id)===id);if(row?.return_type==='refund'){const val=prompt('Montant remboursé manuellement en TND (0 si aucun) :','0');if(val===null)return;refund=decimal235(val);if(!Number.isFinite(refund)||refund<0)return msg('Montant invalide.',true)}if(!confirm('Confirmer la validation ? Le stock sera augmenté.'))return}else if(!confirm('Refuser cette demande ?'))return;busy=true;try{const r=await sb.rpc('decide_return_request',{p_request_id:id,p_approve:approved,p_refund_amount:refund});if(r.error)throw r.error;await refresh();await loadReturns();msg(approved?'Retour approuvé et stock mis à jour. Remboursement à effectuer manuellement.':'Retour refusé.')}catch(e){msg('Décision impossible : '+errorText(e),true)}finally{busy=false}}
+async function loadReturns(){try{const r=await sb.rpc('list_return_requests');if(r.error)throw r.error;returnRows=r.data||[];$('returnList').innerHTML=returnRows.map(x=>`<div class="product"><b>${safe(x.product_name||'Produit')} — ${fmt235(Number(x.quantity))} pièce(s)</b><div class="small">${safe(x.return_type==='refund'?'Remboursement':'Échange')} • ${safe(x.status)} • ${safe(new Date(x.created_at).toLocaleString('fr-FR'))}</div><div>Motif : ${safe(x.reason)}</div>${admin&&x.status==='pending'?`<div class="row" style="margin-top:8px"><button class="green" onclick="decideReturn(${Number(x.id)},true)">Approuver</button><button class="red" onclick="decideReturn(${Number(x.id)},false)">Refuser</button></div>`:''}${admin&&x.status==='approved'?`<div class="small">Remboursement déclaré : ${money(x.refund_amount||0)}</div>`:''}</div>`).join('')||'<p>Aucune demande.</p>'}catch(e){msg('Retours indisponibles : exécutez d’abord le script SQL fourni. '+errorText(e),true)}}
 function exportJSON(){if(!admin)return;const blob=new Blob([JSON.stringify({app:'Mon Scanner Pro',exportedAt:new Date().toISOString(),products,movements,expenses,payroll,returnRows},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mon-scanner-cloud-export.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('fMonth').value=isoToday().slice(0,7);$('chargeDateV19').value=isoToday();$('eDate').value=isoToday();$('payDate').value=isoToday();
  async function correctStock(id){
@@ -296,13 +299,13 @@ $('fMonth').value=isoToday().slice(0,7);$('chargeDateV19').value=isoToday();$('e
 
   if(!p)return;
 
-  const val=prompt('Quantité correcte pour '+p.name+' (actuel : '+p.stock_quantity+') :',String(p.stock_quantity));
+  const val=prompt('Quantité correcte pour '+p.name+' (actuel : '+fmt235(p.stock_quantity)+') :',fmt235(p.stock_quantity));
 
   if(val===null)return;
 
-  const n=Number(val);
+  const n=decimal235(val);
 
-  if(!Number.isSafeInteger(n)||n<0)return alert('Quantité invalide');
+  if(!Number.isFinite(n)||n<0||Math.abs(n*1000-Math.round(n*1000))>1e-6||(p.sale_unit==='piece'&&!Number.isInteger(n)))return alert('Quantité invalide');
 
   const reason=prompt('Motif de la correction :');
 
@@ -310,7 +313,7 @@ $('fMonth').value=isoToday().slice(0,7);$('chargeDateV19').value=isoToday();$('e
 
   if(reason.trim().length<3)return alert('Indiquez un motif');
 
-  if(!confirm('Corriger '+p.name+' : '+p.stock_quantity+' → '+n+' ?'))return;
+  if(!confirm('Corriger '+p.name+' : '+fmt235(p.stock_quantity)+' → '+fmt235(n)+' ?'))return;
 
   busy=true;
 
@@ -650,8 +653,8 @@ function docDetails(){
  let number=$('docNumber').value.trim();
  const client=$('docClient').value.trim();
  const item=$('docProduct').value.trim();
- const qty=Number($('docQty').value);
- const price=Number($('docPrice').value);
+ const qty=decimal235($('docQty').value);
+ const price=decimal235($('docPrice').value);
  if(!client||!item||!Number.isFinite(qty)||qty<=0||$('docPrice').value===''||!Number.isFinite(price)||price<0){
    throw Error('Complétez le client, le produit, la quantité et le prix.');
  }
@@ -695,7 +698,7 @@ function docHtml(d){
 
  <hr>
 
- <table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Produit</th><th>Qté</th><th>Prix TTC</th><th>Total</th></tr></thead><tbody>${(d.lines?.length?d.lines:[{item:d.item,qty:d.qty,price:d.price}]).map(l=>`<tr><td>${safe(l.item)}</td><td style="text-align:center">${safe(l.qty)}</td><td>${money(l.price)}</td><td>${money(l.qty*l.price)}</td></tr>`).join('')}</tbody></table>
+ <table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Produit</th><th>Qté</th><th>Prix TTC</th><th>Total</th></tr></thead><tbody>${(d.lines?.length?d.lines:[{item:d.item,qty:d.qty,price:d.price}]).map(l=>`<tr><td>${safe(l.item)}</td><td style="text-align:center">${fmt235(l.qty)}</td><td>${money(l.price)}</td><td>${money(l.qty*l.price)}</td></tr>`).join('')}</tbody></table>
  ${d.type==='Bon de livraison'?`<p><b>Chauffeur :</b> ${safe(d.driver||'')}</p><p><b>N° CIN :</b> ${safe(d.cin||'')}</p><p><b>Véhicule :</b> ${safe(d.vehicle||'')}</p><p><b>Date de livraison :</b> ${safe(d.deliveryDate||'')}</p>`:''}
 
  <p>Prix unitaire TTC : ${money(d.price)}</p>
@@ -1000,7 +1003,7 @@ async function bcLoad() {
 
     $('bcProduct').innerHTML = products.filter(p=>p.commercial_active===true).map(p =>
 
-      `<option value="${p.id}">${safe(p.name)} — ${money(finalPrice(p))}</option>`
+      `<option value="${p.id}">${safe(p.name)} — ${money(p.sale_price)}</option>`
 
     ).join('');
 
@@ -1080,7 +1083,7 @@ async function bcLoad() {
   
 async function bcDeleteClient() {
 
-  const id = Number($('bcClient').value);
+  const id = decimal235($('bcClient').value);
 
   if (!id) return alert('Choisissez un client.');
 
@@ -1158,13 +1161,13 @@ async function bcCreate() {
   const currentPricesLoaded = await refreshLiveSellingPrices(true);
   if (!currentPricesLoaded) return msg('Impossible de vérifier le prix actuel. Vérifiez Internet et réessayez.',true);
 
-  const customerId = Number($('bcClient').value);
+  const customerId = decimal235($('bcClient').value);
 
-  const productId = Number($('bcProduct').value);
+  const productId = decimal235($('bcProduct').value);
   const typedCode=$('bcBarcode').value.trim();
-  if(typedCode && !products.some(p=>String(p.id)===String(productId)&&String(p.barcode).trim()===typedCode)) return msg('Sélectionnez une proposition de produit ou effacez la recherche.',true);
+  if(typedCode && !products.some(p=>String(p.id)===String(productId)&&String(p.barcode??p.name).trim()===typedCode)) return msg('Sélectionnez une proposition de produit ou effacez la recherche.',true);
 
-  const quantity = Number($('bcQty').value);
+  const quantity = decimal235($('bcQty').value);
 
   const address = $('bcAddress').value.trim();
 
@@ -1172,15 +1175,15 @@ async function bcCreate() {
 
   if (!customerId || !productId || !address || !date ||
 
-      !Number.isSafeInteger(quantity) || quantity < 1)
+      !Number.isFinite(quantity) || quantity <= 0 || Math.abs(quantity*1000-Math.round(quantity*1000))>1e-6)
 
     return msg('Complétez les informations obligatoires.', true);
 
   const orderProduct=products.find(p=>Number(p.id)===productId);
   if (!orderProduct||orderProduct.commercial_active!==true) return msg('Produit non commercialisé ou indisponible. Actualisez la liste.',true);
-  const orderUnitPrice=finalPrice(orderProduct);
+  let quote;try{quote=await quote234(productId,quantity);}catch(e){return msg(errorText(e),true);}const orderUnitPrice=Number(quote.net_unit_price);
   if (!Number.isFinite(orderUnitPrice)||orderUnitPrice<0) return msg('Prix de vente invalide. Contactez l’administrateur.',true);
-  if (!confirm('Produit : '+orderProduct.name+'\nPrix unitaire actuel : '+money(orderUnitPrice)+'\nQuantité : '+quantity+'\nTotal estimé : '+money(orderUnitPrice*quantity)+'\n\nCréer la commande et réserver le stock ?'))
+  if (!confirm('Produit : '+orderProduct.name+'\nPrix unitaire actuel : '+money(orderUnitPrice)+'\n'+quoteText234(quote)+'\n\nCréer la commande et réserver le stock ?'))
 
     return;
 
@@ -1188,7 +1191,7 @@ async function bcCreate() {
 
   try {
 
-    const r = await sb.rpc('create_customer_order', {
+    const r = await sb.rpc('create_customer_order_v234', {
 
       p_customer_id: customerId,
 
@@ -1196,7 +1199,7 @@ async function bcCreate() {
 
       p_delivery_date: date,
 
-      p_items: [{product_id:productId,quantity}]
+      p_items: [{product_id:productId,quantity,expected_quantity:quote.actual_quantity,expected_unit_price:quote.net_unit_price}]
 
     });
 
@@ -1274,7 +1277,7 @@ async function bcPayment(id) {
 
   if (amount === null) return;
 
-  const value = Number(amount.replace(',', '.'));
+  const value = decimal235(amount);
 
   if (!Number.isFinite(value) || value <= 0)
 
@@ -1336,7 +1339,7 @@ async function bcPrint(id) {
 
     return `<p>${safe(p?.name || 'Produit #'+i.product_id)}
 
-      — ${i.quantity} × ${money(i.unit_price_ttc)}</p>`;
+      — ${fmt235(i.quantity)} × ${money(i.unit_price_ttc)}</p>`;
 
   }).join('');
 
@@ -1461,7 +1464,7 @@ purchase = async function() {
 
   const q = qty('aQty');
 
-  const cost = Number($('aPrice').value);
+  const cost = decimal235($('aPrice').value);
 
   const type = $('purchaseType').value;
 
@@ -1556,15 +1559,15 @@ p_purchase_unit: $('purchaseUnit').value
   if(!await refreshLiveSellingPrices(true))return msg('Statuts produits indisponibles. Actualisez.',true);
   if(products.some(p=>p.commercial_active!==true&&[p.name,p.barcode].some(v=>String(v).trim().toLowerCase()===productName.toLowerCase())))return msg('Produit non commercialisé.',true);
 
-  const quantity = Number($('spQty').value);
+  const quantity = decimal235($('spQty').value);
 
-  const total = Number($('spTotal').value);
+  const total = decimal235($('spTotal').value);
 
-  const advance = Number($('spAdvance').value);
+  const advance = decimal235($('spAdvance').value);
 
   if (!name || !phone || !productName ||
 
-      !Number.isSafeInteger(quantity) || quantity <= 0 ||
+      !Number.isFinite(quantity) || quantity <= 0 || Math.abs(quantity*1000-Math.round(quantity*1000))>1e-6 || ($('spUnit').value==='piece'&&!Number.isInteger(quantity)) ||
 
       $('spTotal').value === '' ||
 
@@ -1582,7 +1585,7 @@ p_purchase_unit: $('purchaseUnit').value
 
   if (!confirm('Confirmer la réception de l’avance : ' +
 
-               advance.toFixed(3) + ' TND ?')) return;
+               money(advance) + ' ?')) return;
 
   busy = true;
 
@@ -1698,7 +1701,7 @@ async function correctFinance(table,id){
  if(label===null)return;
  const price=prompt('Montant TND',String(x.amount));if(price===null)return;
  const date=prompt('Date (AAAA-MM-JJ)',String(table==='business_expenses'?x.expense_date:x.paid_on));if(date===null)return;
- const amount=Number(price.replace(',','.'));
+ const amount=decimal235(price);
  if(!label.trim()||!Number.isFinite(amount)||amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(new Date(date+'T12:00:00').getTime()))return msg('Données invalides.',true);
  if(!confirm('Enregistrer la correction de '+label.trim()+' : '+money(amount)+' ?'))return;
  const payload=table==='business_expenses'?{label:label.trim(),amount,expense_date:date}:{employee_name:label.trim(),amount,paid_on:date};
@@ -1730,7 +1733,7 @@ function printableA4(title,lines){
 function getMovementInfo(id){
  const m=movements.find(x=>Number(x.id)===Number(id));if(!m)return null;
  const p=products.find(x=>x.id===m.product_id),type=m.movement_type==='sale'?'Vente':m.movement_type==='purchase'?'Achat':String(m.movement_type);
- return {type,lines:[['N° opération',String(m.id)],['Date',new Date(m.created_at).toLocaleString('fr-TN')],['Produit',p?.name||'Produit #'+m.product_id],['Quantité',String(m.quantity)],['Prix unitaire',money(m.unit_price)],['Total',money(Number(m.quantity)*Number(m.unit_price))]]};
+ return {type,lines:[['N° opération',String(m.id)],['Date',new Date(m.created_at).toLocaleString('fr-TN')],['Produit',p?.name||'Produit #'+m.product_id],['Quantité',fmt235(m.quantity)],['Prix unitaire',money(m.unit_price)],['Total',money(Number(m.quantity)*Number(m.unit_price))]]};
 }
 function movementChangeNotice(id,action){
  if(!admin)return;
@@ -1747,7 +1750,7 @@ function shareFinance(t,id){const x=getFinanceInfo(t,id);if(x)whatsappText(x.typ
 function printFinance(t,id){const x=getFinanceInfo(t,id);if(x)printableA4(x.type+' — justificatif',x.lines)}
 function productActionInfo(id){
  const p=products.find(x=>Number(x.id)===Number(id));if(!p)return null;
- return [['Produit',String(p.name)],['Code-barres',String(p.barcode)],['Stock actuel',String(p.stock_quantity)],['Prix',money(p.sale_price)],['Remise',String(p.discount_percent)+' %'],['Prix final',money(finalPrice(p))]];
+ return [['Produit',String(p.name)],['Code-barres',String(p.barcode)],['Stock actuel',fmt235(p.stock_quantity)],['Prix',money(p.sale_price)],['Remise',String(p.discount_percent)+' %'],['Prix final',money(p.sale_price)]];
 }
 function shareProduct(id){const info=productActionInfo(id);if(info)whatsappText('Fiche produit',info.map(x=>x.join(' : ')))}
 function printProduct(id){const info=productActionInfo(id);if(info)printableA4('Fiche produit',info)}
@@ -1829,12 +1832,12 @@ function showCurrentOrderUnitPrice(){
  const p=products.find(x=>String(x.id)===String(select.value));
  if(!p){el.textContent='Choisissez un produit pour afficher le prix unitaire.';return;}
  const final=finalPrice(p);
- el.textContent='Prix unitaire actuel : '+money(final)+' • Prix de vente : '+money(p.sale_price)+' • Remise : '+Number(p.discount_percent||0)+' %';
+ el.textContent='Prix unitaire actuel : '+money(final)+' • Prix de vente : '+money(p.sale_price)+'';
 }
 function syncOrderProductPrices(){
  const select=$('bcProduct');if(!select)return;
  const chosen=select.value;
- select.innerHTML=products.filter(p=>p.commercial_active===true).map(p=>`<option value="${safe(p.id)}">${safe(p.name)} — ${money(finalPrice(p))}</option>`).join('');
+ select.innerHTML=products.filter(p=>p.commercial_active===true).map(p=>`<option value="${safe(p.id)}">${safe(p.name)} — ${money(p.sale_price)}</option>`).join('');
  if(chosen&&products.some(p=>String(p.id)===chosen))select.value=chosen;
  showCurrentOrderUnitPrice();
 }
@@ -1845,7 +1848,7 @@ async function refreshLiveSellingPrices(force=false){
  try{
   const r=admin
    ?await sb.rpc('admin_products')
-   :await sb.from('employee_products').select('id,barcode,name,sale_price,discount_percent,stock_quantity').order('name');
+   :await sb.rpc('staff_products_v234');
   if(r.error)throw r.error;
   const fresh=await attachCommercialV18((r.data||[]).filter(p=>!p.archived).sort((a,b)=>a.name.localeCompare(b.name)));
   const oldById=new Map(products.map(p=>[String(p.id),p]));
@@ -1923,11 +1926,12 @@ window.addEventListener('focus',()=>{if(!admin)void refreshLiveSellingPrices();}
    byId('pcReason').value='';
    // Never guess invoice/supplier from a movement. The verified RPC must
    // resolve the exact purchase_record_item and return its metadata.
-   const r=await sb.rpc('get_purchase_correction_details',{p_movement_id:m.id});
+   const r=await sb.from('purchase_record_items').select('id,purchase_id,quantity,unit_cost,purchase_records!inner(supplier_name,invoice_number,calculation_version)').eq('stock_movement_id',m.id).maybeSingle();
    if(r.error){msg('Correction indisponible : la liaison sécurisée Achat ↔ facture doit être installée dans Supabase. Aucune donnée modifiée. '+errorText(r.error),true);return;}
-   const d=Array.isArray(r.data)?r.data[0]:r.data;
+   const raw=r.data;const d=raw?{purchase_item_id:raw.id,purchase_id:raw.purchase_id,quantity:raw.quantity,unit_cost:raw.unit_cost,supplier:raw.purchase_records?.supplier_name,invoice_number:raw.purchase_records?.invoice_number,version:raw.purchase_records?.calculation_version}:null;
    if(!d||!d.purchase_item_id){msg('Achat non lié de manière certaine à une facture. Aucune donnée modifiée.',true);return;}
-   selected={...m,purchase_item_id:d.purchase_item_id};
+   selected={...m,purchase_item_id:d.purchase_item_id,purchase_id:d.purchase_id,version:d.version};
+   byId('pcQty').disabled=byId('pcCost').disabled=d.version===234;
    byId('pcQty').value=d.quantity;
    byId('pcCost').value=d.unit_cost;
    byId('pcSupplier').value=d.supplier||'';
@@ -1936,17 +1940,13 @@ window.addEventListener('focus',()=>{if(!admin)void refreshLiveSellingPrices();}
  }
  byId('pcSave').onclick=async()=>{
    if(!admin||editing||!selected)return;
-   const quantity=Number(byId('pcQty').value),cost=Number(byId('pcCost').value);
+   const quantity=decimal235(byId('pcQty').value),cost=decimal235(byId('pcCost').value);
    const supplier=byId('pcSupplier').value.trim(),invoice=byId('pcInvoice').value.trim(),reason=byId('pcReason').value.trim();
-   if(!Number.isSafeInteger(quantity)||quantity<1||!Number.isFinite(cost)||cost<0||!supplier||reason.length<3){msg('Vérifiez la quantité, le prix, le fournisseur et le motif.',true);return;}
+   if(!Number.isFinite(quantity)||quantity<=0||Math.abs(quantity*1000-Math.round(quantity*1000))>1e-6||!Number.isFinite(cost)||cost<0||!supplier||reason.length<3){msg('Vérifiez la quantité, le prix, le fournisseur et le motif.',true);return;}
    if(!confirm('Confirmer la correction de cet achat ? Le stock sera recalculé par Supabase.'))return;
    editing=true;byId('pcSave').disabled=true;
    try{
-     const r=await sb.rpc('correct_purchase_record',{
-       p_purchase_item_id:selected.purchase_item_id,p_movement_id:selected.id,
-       p_quantity:quantity,p_unit_cost:cost,p_supplier:supplier,
-       p_invoice_number:invoice||null,p_reason:reason
-     });
+     const r=selected.version===234?await sb.rpc('correct_purchase_details',{p_purchase_id:selected.purchase_id,p_supplier:supplier,p_invoice:invoice||null,p_reason:reason}):await sb.rpc('correct_purchase_full',{p_purchase_id:selected.purchase_id,p_quantity:quantity,p_unit_cost:cost,p_supplier:supplier,p_invoice:invoice||null,p_reason:reason});
      if(r.error)throw r.error;
      modal.classList.add('hidden');await refresh();msg('Achat corrigé. Stock actualisé.');
    }catch(e){msg('Correction refusée : '+errorText(e)+'. Aucune modification locale.',true)}
@@ -1959,7 +1959,7 @@ window.addEventListener('focus',()=>{if(!admin)void refreshLiveSellingPrices();}
 <script>
 (function(){
  const $p=id=>document.getElementById(id);
- const formatTND=n=>Number(n).toFixed(3)+' TND';
+ const formatTND=n=>money(n);
  const todayLocal=()=>new Date().toLocaleDateString('en-CA');
  const periodPanel=document.createElement('div');
  periodPanel.className='card';
@@ -2048,7 +2048,7 @@ window.addEventListener('focus',()=>{if(!admin)void refreshLiveSellingPrices();}
  async function showHistory(){
    if(!admin)return;
    const token=++historySequence;
-   const year=Number($p('profitHistoryYear').value),mode=$p('profitHistoryMode').value;
+   const year=decimal235($p('profitHistoryYear').value),mode=$p('profitHistoryMode').value;
    const status=$p('profitHistoryStatus'),list=$p('profitHistoryList');
    if(!Number.isInteger(year)||year<2000||year>2100){status.textContent='Choisissez une année valide.';return;}
    status.textContent='Chargement de l’historique…';list.innerHTML='';
@@ -2126,7 +2126,7 @@ let rows=[], seq=0;
 const label=x=>x==='waiting_arrival'?'En attente d’arrivée':x==='cancelled'?'Annulée':String(x||'Non renseigné');
 let cancellations={}, cancelling=false;
 async function cancelOrder(o){if(!admin||!currentUser||cancelling)return;const reason=prompt('Motif de l’annulation :');if(reason===null)return;if(reason.trim().length<3||reason.length>500)return alert('Motif invalide.');const raw=prompt('Montant du remboursement réellement effectué (TND). 0 = aucun remboursement. Maximum : '+money(o.advance_paid),'0');if(raw===null)return;const value=raw.trim().replace(',','.');if(!/^\d+(\.\d{1,3})?$/.test(value)||Number(value)>Number(o.advance_paid))return alert('Montant invalide.');if(!confirm('Annuler la commande N° '+o.id+' et déclarer '+money(Number(value))+' remboursés manuellement ? Aucun mouvement de stock.'))return;cancelling=true;try{const r=await sb.rpc('cancel_special_order_v11',{p_order_id:o.id,p_refund:Number(value),p_reason:reason.trim(),p_expected_advance:o.advance_paid});if(r.error)throw r.error;await load();msg('Commande annulée. Remboursement déclaré dans le journal.');}catch(e){msg('Annulation non confirmée : '+errorText(e),true);}finally{cancelling=false;}}
-function details(o){return [['Client',o.customer_name],['Téléphone',o.customer_phone],['Adresse',o.delivery_address],['Produit',o.product_description],['Quantité',String(o.quantity)+' '+(o.unit==='meter'?'mètre':o.unit==='piece'?'pièce':o.unit||'')],['Date',new Date(o.created_at).toLocaleString('fr-FR')],['État',label(o.status)],['Total',money(o.total_price)],['Avance enregistrée',money(o.advance_paid)],...(o.status==='cancelled'?[['Reste à encaisser','Sans objet'],...(cancellations[o.id]?[['Remboursement déclaré',money(cancellations[o.id].refund_amount)],['Avance conservée',money(Number(cancellations[o.id].advance_at_cancellation)-Number(cancellations[o.id].refund_amount))],['Motif',cancellations[o.id].reason]]:[])]:[['Reste initial (à vérifier)',money(Number(o.total_price)-Number(o.advance_paid))]])];}
+function details(o){return [['Client',o.customer_name],['Téléphone',o.customer_phone],['Adresse',o.delivery_address],['Produit',o.product_description],['Quantité',fmt235(o.quantity)+' '+(o.unit==='meter'?'mètre':o.unit==='piece'?'pièce':o.unit||'')],['Date',new Date(o.created_at).toLocaleString('fr-FR')],['État',label(o.status)],['Total',money(o.total_price)],['Avance enregistrée',money(o.advance_paid)],...(o.status==='cancelled'?[['Reste à encaisser','Sans objet'],...(cancellations[o.id]?[['Remboursement déclaré',money(cancellations[o.id].refund_amount)],['Avance conservée',money(Number(cancellations[o.id].advance_at_cancellation)-Number(cancellations[o.id].refund_amount))],['Motif',cancellations[o.id].reason]]:[])]:[['Reste initial (à vérifier)',money(Number(o.total_price)-Number(o.advance_paid))]])];}
 function renderList(){const q=$('spSearchList').value.trim().toLowerCase(),f=$('spFilterList').value;const list=rows.filter(o=>(!f||o.status===f)&&[o.id,o.customer_name,o.customer_phone,o.product_description].some(v=>String(v??'').toLowerCase().includes(q)));const root=$('spListResults');root.replaceChildren();$('spVisibleCount').textContent=list.length;for(const o of list){const card=document.createElement('div');card.className='product';card.innerHTML=`<b>Commande sur demande N° ${safe(o.id)}</b>${details(o).map(([k,v])=>`<div>${safe(k)} : <b>${safe(v)}</b></div>`).join('')}`;const bar=document.createElement('div');bar.className='actionBar';for(const [name,cls,fn] of [['📲 WhatsApp','green',()=>whatsappText('Commande sur demande N° '+o.id,details(o).map(a=>a.join(' : ')))],['🖨️ Imprimer A4','blue',()=>printableA4('Commande sur demande N° '+o.id,details(o))]]){const b=document.createElement('button');b.className=cls;b.textContent=name;b.onclick=()=>{if(currentUser)fn()};bar.appendChild(b);}if(admin&&o.status==='waiting_arrival'){const b=document.createElement('button');b.className='red';b.textContent='❌ Annuler la commande';b.onclick=()=>void cancelOrder(o);bar.appendChild(b);}card.appendChild(bar);root.appendChild(card);}if(!list.length)root.textContent='Aucune commande visible pour ce filtre.';}
 async function load(){const token=++seq;const user=currentUser?.id;rows=[];$('spListResults').replaceChildren();$('spWaitingCount').textContent='—';$('spVisibleCount').textContent='—';$('spListStatus').textContent='Chargement…';if(!user)return;try{const all=[];for(let offset=0;;offset+=200){const r=await sb.from('special_customer_orders').select('id,customer_name,customer_phone,delivery_address,product_description,quantity,unit,total_price,advance_paid,status,created_at').order('id',{ascending:false}).range(offset,offset+199);if(token!==seq||currentUser?.id!==user)return;if(r.error)throw r.error;all.push(...(r.data||[]));if((r.data||[]).length<200)break;}cancellations={};if(admin){const ids=all.filter(o=>o.status==='cancelled').map(o=>o.id);for(let i=0;i<ids.length;i+=100){const a=await sb.from('special_order_cancellations_v11').select('order_id,reason,refund_amount,advance_at_cancellation').in('order_id',ids.slice(i,i+100));if(token!==seq||currentUser?.id!==user)return;if(a.error){console.warn('Journal annulations indisponible',a.error);break;}for(const x of a.data||[])cancellations[x.order_id]=x;}}rows=all;const filter=$('spFilterList'),old=filter.value;filter.innerHTML='<option value="waiting_arrival">En attente d’arrivée</option><option value="">Tous les états</option>';for(const st of new Set(rows.map(o=>o.status).filter(x=>x&&x!=='waiting_arrival'))){const op=document.createElement('option');op.value=st;op.textContent=label(st);filter.appendChild(op);}filter.value=old;$('spWaitingCount').textContent=rows.filter(o=>o.status==='waiting_arrival').length;$('spListStatus').textContent=rows.length?'Commandes chargées selon vos droits Supabase.':'Aucune commande visible. Si des commandes existent, vérifiez les droits de lecture Supabase.';renderList();}catch(e){if(token===seq)$('spListStatus').textContent='Lecture impossible : '+errorText(e);}}
 $('spSearchList').oninput=renderList;$('spFilterList').onchange=renderList;$('spReloadList').onclick=load;
@@ -2212,7 +2212,7 @@ if(sb)sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')setTimeout(()=
   const panel=document.createElement('div');panel.className='v15Suggestions hidden';panel.setAttribute('aria-label','Propositions de produits');
   (field.closest('.row')||field).insertAdjacentElement('afterend',panel);panels.push(panel);
   const close=()=>{panel.classList.add('hidden');panel.replaceChildren();};
-  const choose=p=>{close();if(kind==='pn'||kind==='pc'){if(!admin)return;editProduct(p.id);return;}if(kind==='an'){if(!admin)return;field.value=String(p.name);$('aCode').value=String(p.barcode);lookup('a');return;}field.value=kind==='sp'?String(p.name):String(p.barcode);if(kind==='a')$('aSearchV16').value=String(p.name);
+  const choose=p=>{close();if(kind==='pn'||kind==='pc'){if(!admin)return;editProduct(p.id);return;}if(kind==='an'){if(!admin)return;field.value=String(p.name);$('aCode').value=String(p.barcode??p.name);lookup('a');return;}field.value=kind==='sp'?String(p.name):String(p.barcode??p.name);if(kind==='a')$('aSearchV16').value=String(p.name);
    if(kind==='a'||kind==='v')lookup(kind);
    if(kind==='bc'){ $('bcProduct').value=String(p.id);showCurrentOrderUnitPrice(); }
    if(kind==='r')field.title=String(p.name);
@@ -2222,7 +2222,7 @@ if(sb)sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')setTimeout(()=
    if(kind==='bc'&&exact){$('bcProduct').value=String(exact.id);showCurrentOrderUnitPrice();}
    if(kind==='a'){if(!exact){$('aPrice').value='';$('aSearchV16').value='';}else $('aSearchV16').value=String(exact.name);}
    const words=query.split(/\s+/);const matches=products.filter(p=>!p.archived&&(!commercialOnly||p.commercial_active===true)&&words.every(w=>normalize(p.name+' '+p.barcode).includes(w))).sort((a,b)=>Number(normalize(b.name).startsWith(query))-Number(normalize(a.name).startsWith(query))||String(a.name).localeCompare(String(b.name),'fr'));
-   for(const p of matches.slice(0,30)){const b=document.createElement('button');b.type='button';const name=document.createElement('strong');name.textContent=p.name;const meta=document.createElement('small');meta.textContent='Code : '+p.barcode+' • Stock : '+p.stock_quantity+' • Prix : '+money(finalPrice(p))+' • Remise : '+Number(p.discount_percent||0)+' %';b.append(name,meta);b.addEventListener('click',()=>choose(p));panel.appendChild(b);}
+   for(const p of matches.slice(0,30)){const b=document.createElement('button');b.type='button';const name=document.createElement('strong');name.textContent=p.name;const meta=document.createElement('small');meta.textContent='Code : '+p.barcode+' • Stock : '+fmt235(p.stock_quantity)+' • Prix : '+money(p.sale_price)+'';b.append(name,meta);b.addEventListener('click',()=>choose(p));panel.appendChild(b);}
    if(!matches.length){const note=document.createElement('div');note.className='small';note.textContent=['sp','pn','pc'].includes(kind)?'Aucun produit existant — saisie libre possible.':'Aucun produit trouvé.';panel.appendChild(note);}
    if(matches.length>30){const note=document.createElement('div');note.className='small';note.textContent='Précisez votre recherche pour afficher les autres résultats.';panel.appendChild(note);}
    panel.classList.remove('hidden');
@@ -2258,9 +2258,9 @@ function searchProductsV17(section,focusOnly=false){
  for(const p of matches.slice(0,40)){
   const button=document.createElement('button');button.type='button';
   const title=document.createElement('strong');title.textContent=p.name;
-  const detail=document.createElement('small');detail.textContent='Code : '+p.barcode+' • '+(achat?'Stock : '+p.stock_quantity+' • ':'')+(achat?'Coût moyen : '+(p.purchase_price==null?'non renseigné':money(p.purchase_price)):'Prix de vente : '+money(p.sale_price));
+  const detail=document.createElement('small');detail.textContent='Code : '+p.barcode+' • '+(achat?'Stock : '+fmt235(p.stock_quantity)+' • ':'')+(achat?'Coût moyen : '+(p.purchase_price==null?'non renseigné':money(p.purchase_price)):'Prix de vente : '+money(p.sale_price));
   button.append(title,detail);
-  button.onclick=()=>{closeProductsV17(section);if(!admin||!currentUser)return;if(achat){$('aCode').value=String(p.barcode);lookup('a');}else editProduct(p.id);};
+  button.onclick=()=>{closeProductsV17(section);if(!admin||!currentUser)return;if(achat){$('aCode').value=String(p.barcode??p.name);lookup('a');}else editProduct(p.id);};
   panel.appendChild(button);
  }
  if(!matches.length){const note=document.createElement('div');note.className='small';note.textContent=achat?'Aucun produit trouvé. Créez-le dans Produits si nécessaire.':'Aucun produit correspondant. Saisie libre possible.';panel.appendChild(note);}
@@ -2283,7 +2283,7 @@ async function loadDailyV20(){
  list.innerHTML=rows.map(x=>`<div class="product"><b>${safe(x.label)}</b> — ${money(x.amount)}<div class="small">${safe(x.expense_date)} • ${safe(categoryLabelV21(x.category))} • ${safe(admin?(names[x.created_by]||x.created_by):profile.full_name)}</div><div>${safe(({pending:'En attente de validation',approved:'Validée',refused:'Refusée'})[x.status])}</div>${admin&&x.status==='pending'?`<div class="actionBar"><button class="green" onclick="reviewDailyV20(${Number(x.id)},'approved')">Valider</button><button class="red" onclick="reviewDailyV20(${Number(x.id)},'refused')">Refuser</button></div>`:''}</div>`).join('')||'<p>Aucune dépense.</p>';
  }catch(e){if(seq===dailySeqV20)status.textContent='Dépenses indisponibles : '+errorText(e);}
 }
-async function saveDailyV20(){if(!currentUser||busy)return;const label=$('dailyLabelV20').value.trim(),amount=Number($('dailyAmountV20').value),expense_date=$('dailyDateV20').value,category=$('dailyCatV20').value;if(!label||!category||!expense_date||!Number.isFinite(amount)||amount<=0||Math.abs(amount*1000-Math.round(amount*1000))>0.00001)return msg('Vérifiez le libellé, la date et le montant (3 décimales maximum).',true);busy=true;$('dailySaveV20').disabled=true;try{const r=await sb.from('daily_expenses_v20').insert({label,amount,expense_date,category});if(r.error)throw r.error;$('dailyLabelV20').value='';$('dailyAmountV20').value='';$('dailyMonthV20').value=expense_date.slice(0,7);await loadDailyV20();msg('Dépense enregistrée, en attente de validation.');}catch(e){msg(errorText(e),true)}finally{busy=false;$('dailySaveV20').disabled=false;}}
+async function saveDailyV20(){if(!currentUser||busy)return;const label=$('dailyLabelV20').value.trim(),amount=decimal235($('dailyAmountV20').value),expense_date=$('dailyDateV20').value,category=$('dailyCatV20').value;if(!label||!category||!expense_date||!Number.isFinite(amount)||amount<=0||Math.abs(amount*1000-Math.round(amount*1000))>0.00001)return msg('Vérifiez le libellé, la date et le montant (3 décimales maximum).',true);busy=true;$('dailySaveV20').disabled=true;try{const r=await sb.from('daily_expenses_v20').insert({label,amount,expense_date,category});if(r.error)throw r.error;$('dailyLabelV20').value='';$('dailyAmountV20').value='';$('dailyMonthV20').value=expense_date.slice(0,7);await loadDailyV20();msg('Dépense enregistrée, en attente de validation.');}catch(e){msg(errorText(e),true)}finally{busy=false;$('dailySaveV20').disabled=false;}}
 async function reviewDailyV20(id,status){if(!admin||!currentUser||busy||!confirm(status==='approved'?'Valider cette dépense ?':'Refuser cette dépense ?'))return;busy=true;try{const r=await sb.rpc('review_daily_expense_v20',{p_id:id,p_status:status});if(r.error)throw r.error;await loadDailyV20();msg('Décision enregistrée.');}catch(e){msg(errorText(e),true)}finally{busy=false;}}
 function salaryPeriodV20(){if(!admin)return;$('chargePeriodV19').value='month';$('fMonth').value=$('salaryMonthV20').value;chargePeriodChangeV19();}
 function printSalaryV20(){if(!admin||!currentUser||!chargesReportV19)return;const r=chargesReportV19;printableA4('Rapport des salaires',[['Période',r.from+' au '+r.to+' (fin exclue)'],['Total versé',money(r.pa)],...r.payroll.map(p=>[p.paid_on+' · '+p.employee_name,money(p.amount)])]);}
@@ -2307,6 +2307,48 @@ async function changeCategoryV21(c,rename){if(!admin||busy)return;let payload;if
 (function(){const prior=window.tab;window.tab=function(id){if(!currentUser||(!admin&&$(id)?.classList.contains('adminOnly')))return;const r=prior.apply(this,arguments);if(['dailyV20','charges','categoriesV21'].includes(id))void loadCategoriesV21().then(ok=>{if(ok&&!$(id).classList.contains('hidden')){if(id==='dailyV20')void loadDailyV20();if(id==='charges')void loadFinance();}});return r;};const old=window.logout;window.logout=function(){categorySeqV21++;categoriesV21=[];fillCategoryV21('dailyCatV20','daily');fillCategoryV21('eCategory','admin');$('catListV21').replaceChildren();return old.apply(this,arguments);};})();
 </script>
 <script>
+async function rpc234(name,args){const r=await sb.rpc(name,args);if(r.error)throw r.error;return r.data;}
+function quote234(id,q){return rpc234('sale_quote_v234',{p_product_id:id,p_requested_quantity:q});}
+function quoteText234(q){return 'Demandé : '+fmt235(q.requested_quantity)+' • Réel : '+fmt235(q.actual_quantity)+(q.carton_count!=null?' • Cartons : '+q.carton_count+' • Supplément : '+fmt235(q.extra_quantity):'')+'\nRemise : '+fmt235(q.discount_percent)+' % • Prix net : '+money(q.net_unit_price)+'\nTotal : '+money(q.total_ttc);}
+let quoteSeq234=0;
+async function displayQuote234(kind){const seq=++quoteSeq234;const el=$(kind==='v'?'saleInfo':'bcCurrentPrice');const p=kind==='v'?product($('vCode').value):products.find(p=>String(p.id)===$('bcProduct').value);const q=qty(kind==='v'?'vQty':'bcQty');if(!p||!q){if(el)el.textContent='Choisissez un produit et une quantité valide.';return;}try{const r=await quote234(p.id,q);if(seq===quoteSeq234)el.textContent=quoteText234(r)+(r.stock_sufficient?'':' • Stock insuffisant');}catch(e){if(seq===quoteSeq234)el.textContent=errorText(e);}}
+showCurrentOrderUnitPrice=()=>void displayQuote234('bc');
+$('bcQty').addEventListener('input',()=>displayQuote234('bc'));$('vQty').addEventListener('input',()=>displayQuote234('v'));
+const oldLookup234=lookup;lookup=function(t){oldLookup234(t);if(t==='v')void displayQuote234('v');if(t==='a'){const p=product($('aCode').value);if(p){$('purchaseUnit').value=p.sale_unit||'piece';$('aCarton234').value=p.meters_per_carton==null?'':fmt235(p.meters_per_carton);}}calcPurchase234();};
+$('pDiscount').previousElementSibling.classList.add('hidden');$('pDiscount').classList.add('hidden');
+$('saleUnit').insertAdjacentHTML('afterend','<label>Catégorie</label><select id="cat234"></select><button class="gray full" onclick="newCategory234()">+ Catégorie</button><label>Dimension / Type</label><select id="format234"></select><button class="gray full" onclick="newFormat234()">+ Dimension / Type</button><div id="cartonBox234"><label>Métrage par carton</label><input id="carton234" type="number" min="1" step="1"></div>');
+let categories234=[],formats234=[];
+async function loadCatalog234(){const [c,f]=await Promise.all([sb.from('product_categories_v234').select('*').eq('active',true),sb.from('product_formats_v234').select('*').eq('active',true)]);if(c.error||f.error)throw c.error||f.error;categories234=c.data||[];formats234=f.data||[];const old=$('cat234').value;$('cat234').innerHTML='<option value="">— Choisir —</option>'+categories234.map(x=>`<option value="${safe(x.name)}">${safe(x.name)}</option>`).join('');$('cat234').value=old;fillFormats234();}
+function fillFormats234(){const id=categories234.find(c=>c.name===$('cat234').value)?.id;const old=$('format234').value;$('format234').innerHTML='<option value="">— Choisir —</option>'+formats234.filter(x=>x.category_id===id).map(x=>`<option value="${safe(x.name)}">${safe(x.name)}</option>`).join('');$('format234').value=old;}
+$('cat234').onchange=fillFormats234;$('saleUnit').onchange=()=>{$('cartonBox234').classList.toggle('hidden',$('saleUnit').value!=='meter');};
+async function newCategory234(){if(!admin)return;const name=prompt('Nom de catégorie')?.trim();if(!name)return;try{const r=await sb.from('product_categories_v234').insert({name});if(r.error)throw r.error;await loadCatalog234();$('cat234').value=name;fillFormats234();}catch(e){msg(errorText(e),true);}}
+async function newFormat234(){if(!admin)return;const category_id=categories234.find(c=>c.name===$('cat234').value)?.id;if(!category_id)return msg('Choisissez la catégorie.',true);const name=prompt('Dimension ou type')?.trim();if(!name)return;try{const r=await sb.from('product_formats_v234').insert({category_id,name});if(r.error)throw r.error;await loadCatalog234();$('format234').value=name;}catch(e){msg(errorText(e),true);}}
+const reset234=resetForm;resetForm=function(){reset234();$('cat234').value='';fillFormats234();$('carton234').value='';$('saleUnit').onchange();};
+const edit234=editProduct;editProduct=function(id){edit234(id);const p=products.find(x=>String(x.id)===String(id));if(!p)return;$('pCode').value=p.barcode??'';$('cat234').value=p.category_name??'';fillFormats234();$('format234').value=p.product_format??'';$('carton234').value=p.meters_per_carton??'';$('saleUnit').onchange();};
+saveProduct=async function(){if(!admin||busy)return;const id=decimal235($('oldId').value),name=$('pName').value.trim(),sale_unit=$('saleUnit').value,price=decimal235($('pPrice').value),cap=qty('carton234');if(!name||!$('pPrice').value||!Number.isFinite(price)||price<0||!$('cat234').value||!$('format234').value||!['meter','piece'].includes(sale_unit)||(sale_unit==='meter'&&!cap))return msg('Complétez la fiche produit.',true);const old=products.find(p=>Number(p.id)===id);if(old&&Number(old.stock_quantity)>0&&old.sale_unit!==sale_unit)return msg('Modification de l’unité interdite avec stock existant.',true);const payload={name,barcode:$('pCode').value.trim()||null,sale_price:price,sale_unit,category_name:$('cat234').value,product_format:$('format234').value,meters_per_carton:sale_unit==='meter'?cap:null,commercial_active:$('commercialV18').value==='true'};busy=true;try{const r=id?await sb.from('products').update(payload).eq('id',id):await sb.from('products').insert(payload);if(r.error)throw r.error;resetForm();await refresh();msg('Produit enregistré.');}catch(e){msg(errorText(e),true);}finally{busy=false;}};
+$('aQty').insertAdjacentHTML('afterend','<label>Métrage par carton (fiche produit)</label><input id="aCarton234" readonly><label>Nombre total de cartons</label><input id="aCount234" readonly><div id="aWarn234" class="small"></div>');
+$('purchaseInvoiceBox').insertAdjacentHTML('afterend','<label>Date d’achat</label><input id="purchaseDate234" type="date"><div id="financeFields234"><label>Remise fournisseur (%)</label><input id="supplierDiscount234" type="number" min="0" max="100" value="0" step=".01"><label>Retenue (%) — 0 si non applicable</label><input id="retention234" type="number" min="0" max="100" value="1" step=".01"></div><button class="blue full" onclick="addPurchaseLine234()">Ajouter cet article</button><div id="purchaseLines234"></div><div class="notice" id="purchaseTotal234"></div>');
+$('purchaseDate234').value=isoToday();let lines234=[],purchaseId234=null;
+function calcPurchase234(){const q=qty('aQty'),cap=decimal235($('aCarton234').value);$('aCount234').value=cap&&q?Math.floor(q/cap):'';$('aWarn234').textContent=cap&&q&&q%cap?'Quantité hors carton complet : '+q%cap+' m':'';const invoice=$('purchaseType').value==='avec_facture';$('financeFields234').classList.toggle('hidden',!invoice);const gross=lines234.reduce((a,x)=>a+x.quantity*x.unit_price,0),round=n=>Math.round(n*1000)/1000,net=round(gross)-round(gross*decimal235($('supplierDiscount234').value)/100),vat=round(net*.19),ttc=invoice?net+vat+1:gross,rs=invoice&&net+vat>=1000?round((net+vat)*decimal235($('retention234').value)/100):0;$('purchaseTotal234').textContent=invoice?'Brut HT : '+money(gross)+' • Net HT : '+money(net)+' • TVA : '+money(vat)+' • Timbre : 1,000 • TTC : '+money(ttc)+' • Retenue : '+money(rs)+' • Net à payer : '+money(ttc-rs):'Total : '+money(gross);$('purchaseLines234').innerHTML=lines234.map((x,i)=>`<div class="product">${safe(x.name)} — ${fmt235(x.quantity)} × ${money(x.unit_price)} <button class="gray" onclick="lines234.splice(${i},1);calcPurchase234()">Retirer</button></div>`).join('');}
+function addPurchaseLine234(){const p=product($('aCode').value),q=qty('aQty'),cost=decimal235($('aPrice').value);if(!p||!q||!$('aPrice').value||!Number.isFinite(cost)||cost<0)return msg('Choisissez un produit et saisissez son prix.',true);if(p.sale_unit==='meter'&&(!p.meters_per_carton||q%p.meters_per_carton))return msg('Vérifiez les cartons complets dans la fiche produit.',true);lines234.push({product_id:p.id,name:p.name,quantity:q,unit_price:cost});$('aCode').value='';$('aSearchV16').value='';$('aPrice').value='';$('aCarton234').value='';$('aQty').value='1';calcPurchase234();}
+for(const id of ['aQty','supplierDiscount234','retention234','purchaseType'])$(id).addEventListener('input',calcPurchase234);
+$('aPrice').previousElementSibling.textContent='Avec facture : saisir le prix unitaire HT. Sans facture : prix réel.';
+purchase=async function(){if(!admin||busy)return;if(!lines234.length||$('aCode').value)return msg('Ajoutez chaque article avant d’enregistrer.',true);if(!confirm($('purchaseTotal234').textContent+'\nConfirmer cet achat ?'))return;busy=true;purchaseId234??=crypto.randomUUID();try{await rpc234('save_purchase_v2341',{p_type:$('purchaseType').value,p_supplier:$('purchaseSupplier').value.trim(),p_invoice:$('purchaseInvoice').value.trim(),p_purchase_date:$('purchaseDate234').value,p_items:lines234.map(({product_id,quantity,unit_price,name,barcode,category,format,unit,capacity})=>({product_id,quantity,unit_price,name,barcode,category,format,unit,capacity})),p_discount_percent:decimal235($('supplierDiscount234').value),p_stamp:true,p_withholding_percent:decimal235($('retention234').value),p_request_id:purchaseId234});lines234=[];purchaseId234=null;calcPurchase234();await refresh();msg('Achat enregistré.');}catch(e){msg(errorText(e),true);}finally{busy=false;}};
+function addPage234(id,title,html){const b=document.createElement('button');b.dataset.tab=id;b.className='adminOnly';b.textContent=title;b.onclick=()=>tab(id);$('nav').append(b);const p=document.createElement('section');p.id=id;p.className='page hidden adminOnly';p.innerHTML='<div class="card"><h2>'+title+'</h2>'+html+'</div>';$('app').append(p);}
+addPage234('promotions234','Gestion des promotions','<label>Cible</label><select id="promoScope234" onchange="fillPromo234()"><option value="product">Produit</option><option value="format">Dimension / Type</option><option value="category">Catégorie</option></select><label>Choix</label><select id="promoTarget234" onchange="readPromo234()"></select><label>Mode</label><select id="promoMode234"><option value="none">Désactivée (exception)</option><option value="fixed">Remise fixe</option><option value="progressive">Remise progressive</option></select><label>Remise fixe (%)</label><input id="promoFixed234" type="number" min="0" max="100" step=".01" value="0"><div id="tiers234"></div><button class="gray full" onclick="addTier234()">+ Palier</button><button class="green full" onclick="savePromo234()">Enregistrer</button><button class="gray full" onclick="deletePromo234()">Supprimer la règle / restaurer le groupe</button><p class="small">Mode progressif : quantité réelle. Maximum vide = illimité. Enregistrement des paliers non atomique dans cette version de test.</p>');
+let promoId234=null;
+function fillPromo234(){const scope=$('promoScope234').value,rows=scope==='product'?products:scope==='format'?formats234:categories234;$('promoTarget234').innerHTML=rows.map(x=>`<option value="${x.id}">${safe(x.name)}</option>`).join('');void readPromo234();}
+function addTier234(t={}){const d=document.createElement('div');d.className='product tier234';d.innerHTML=`<label>Minimum</label><input type="number" min="1" value="${safe(t.min_quantity??'')}"><label>Maximum (vide = illimité)</label><input type="number" min="1" value="${safe(t.max_quantity??'')}"><label>Remise %</label><input type="number" min="0" max="100" step=".01" value="${safe(t.discount_percent??'')}"><button class="gray full" onclick="this.parentElement.remove()">Retirer</button>`;$('tiers234').append(d);}
+async function readPromo234(){promoId234=null;$('tiers234').replaceChildren();$('promoMode234').value='none';$('promoFixed234').value='0';const scope=$('promoScope234').value,id=decimal235($('promoTarget234').value);if(!id||!admin)return;try{const r=await sb.from('promotions_v234').select('*').eq('scope',scope).eq(scope+'_id',id).maybeSingle();if(r.error)throw r.error;if(!r.data)return;promoId234=r.data.id;$('promoMode234').value=r.data.mode;$('promoFixed234').value=r.data.fixed_percent;const t=await sb.from('promotion_tiers_v234').select('*').eq('promotion_id',promoId234).order('min_quantity');if(t.error)throw t.error;(t.data||[]).forEach(addTier234);}catch(e){msg(errorText(e),true);}}
+async function savePromo234(){if(!admin||busy)return;const scope=$('promoScope234').value,target=decimal235($('promoTarget234').value),mode=$('promoMode234').value,fixed_percent=decimal235($('promoFixed234').value),tiers=[...document.querySelectorAll('.tier234')].map(d=>{const [a,b,c]=d.querySelectorAll('input');return {min_quantity:decimal235(a.value),max_quantity:b.value===''?null:decimal235(b.value),discount_percent:c.value===''?-1:decimal235(c.value)};}).sort((a,b)=>a.min_quantity-b.min_quantity);if(!target||!Number.isFinite(fixed_percent)||fixed_percent<0||fixed_percent>100||tiers.some((t,i)=>!Number.isFinite(t.min_quantity)||!Number.isFinite(t.discount_percent)||(t.max_quantity!==null&&!Number.isFinite(t.max_quantity))||t.min_quantity<=0||t.discount_percent<0||t.discount_percent>100||(t.max_quantity!==null&&t.max_quantity<t.min_quantity)||(i>0&&(tiers[i-1].max_quantity===null||tiers[i-1].max_quantity>=t.min_quantity)))||(mode==='progressive'&&!tiers.length))return msg('Paliers ou remise invalides.',true);busy=true;try{let r=promoId234?await sb.from('promotions_v234').update({mode:'none',fixed_percent}).eq('id',promoId234).select('id').single():await sb.from('promotions_v234').insert({scope,[scope+'_id']:target,mode:'none',fixed_percent}).select('id').single();if(r.error)throw r.error;const id=r.data.id;r=await sb.from('promotion_tiers_v234').delete().eq('promotion_id',id);if(r.error)throw r.error;if(tiers.length){r=await sb.from('promotion_tiers_v234').insert(tiers.map(t=>({...t,promotion_id:id})));if(r.error)throw r.error;}r=await sb.from('promotions_v234').update({mode}).eq('id',id);if(r.error)throw r.error;await readPromo234();msg('Promotion enregistrée.');}catch(e){msg('Promotion possiblement désactivée : '+errorText(e),true);}finally{busy=false;}}
+async function deletePromo234(){if(!admin||!promoId234||!confirm('Supprimer cette règle ?'))return;const r=await sb.from('promotions_v234').delete().eq('id',promoId234);if(r.error)return msg(errorText(r.error),true);await readPromo234();}
+addPage234('tax234','TVA & Retenues à la source','<label>Du</label><input id="taxFrom234" type="date"><label>Au</label><input id="taxTo234" type="date"><button class="blue full" onclick="loadTax234()">Actualiser</button><div id="taxResult234"></div>');$('taxFrom234').value=isoToday().slice(0,7)+'-01';$('taxTo234').value=isoToday();
+async function loadTax234(){if(!admin)return;try{const a=await rpc234('purchase_finance_summary_v234',{p_date_start:$('taxFrom234').value,p_date_end:$('taxTo234').value});$('taxResult234').innerHTML=Object.entries(a).map(([k,v])=>`<div class="product">${safe(k.replaceAll('_',' '))} : <b>${k==='nombre_achats'?v:money(v)}</b></div>`).join('')+'<p class="small">Achats uniquement. Retenues calculées, non déclarées.</p>';}catch(e){msg(errorText(e),true);}}
+const tab234=tab;tab=function(id){if(!admin&&['promotions234','tax234'].includes(id))return;const r=tab234(id);if(admin&&['produits','promotions234'].includes(id))void loadCatalog234().then(()=>{if(id==='promotions234')fillPromo234();}).catch(e=>msg(errorText(e),true));if(id==='tax234')void loadTax234();return r;};
+calcPurchase234();
+
+</script>
+<script>
 (function(){
 const nav=document.createElement('button');nav.dataset.tab='notesV22';nav.textContent='🧾 Notes de frais';nav.onclick=()=>tab('notesV22');$('nav').append(nav);
 const page=document.createElement('section');page.id='notesV22';page.className='page hidden';page.innerHTML=`<div class="card"><h2>Nouvelle note de frais</h2><p class="notice">Uniquement les frais professionnels payés avec vos propres fonds. Ne saisissez pas la même dépense dans Dépenses quotidiennes.</p><label>Employé(e)</label><div id="noteWhoV22" class="small"></div><label>Date</label><input id="noteDateV22" type="date"><label>Catégorie</label><select id="noteCatV22"></select><label>Motif / Libellé</label><input id="noteLabelV22" maxlength="250" placeholder="Taxi — déplacement professionnel"><label>Montant avancé (TND)</label><input id="noteAmountV22" type="number" min="0.001" step="0.001"><button id="noteSaveV22" class="green full">Envoyer la note de frais</button></div><div class="card"><h2>Suivi des notes de frais</h2><label>Mois de la dépense</label><input type="month" id="noteMonthV22"><button id="noteReloadV22" class="gray full">Actualiser</button><button id="notePrintV22" class="blue full adminOnly">Imprimer A4</button><p id="noteStatusV22" class="small"></p><div id="noteRowsV22"></div></div>`;$('app').append(page);
@@ -2315,7 +2357,7 @@ let seq=0,report=null;
 function fill(){const el=$('noteCatV22'),old=el.value;el.replaceChildren(new Option('— Choisir une catégorie —',''));for(const c of categoriesV21.filter(c=>c.scope==='daily'&&c.active))el.add(new Option(c.name,c.code));if([...el.options].some(o=>o.value===old)&&old)el.value=old;else if([...el.options].some(o=>o.value==='repas'))el.value='repas';}
 async function load(){if(!currentUser)return;const uid=currentUser.id,n=++seq;report=null;$('noteRowsV22').replaceChildren();$('noteStatusV22').textContent='Chargement…';try{const m=$('noteMonthV22').value;if(!/^\d{4}-\d{2}$/.test(m))throw Error('Mois invalide');const [y,mo]=m.split('-').map(Number),from=m+'-01',to=new Date(Date.UTC(y,mo,1)).toISOString().slice(0,10);const rows=(await chargeRowsV19('daily_expenses_v20','expense_date',from,to)).filter(x=>x.expense_kind==='claim');let names={};if(admin){const r=await sb.rpc('daily_expense_staff_v20');if(r.error)throw r.error;names=Object.fromEntries(r.data.map(x=>[x.user_id,x.full_name]));}if(n!==seq||currentUser?.id!==uid)return;const state=x=>x.reimbursed_at?'Remboursée':({pending:'En attente de validation',approved:'Validée — à rembourser',refused:'Refusée'}[x.status]||x.status);const who=x=>admin?(names[x.created_by]||x.created_by):profile.full_name;const due=rows.filter(x=>x.status==='approved'&&!x.reimbursed_at).reduce((a,x)=>a+Number(x.amount),0);$('noteStatusV22').textContent='À rembourser : '+money(due)+' • Remboursées : '+money(rows.filter(x=>x.reimbursed_at).reduce((a,x)=>a+Number(x.amount),0));report=[['Mois',m],['À rembourser',money(due)],...rows.map(x=>[x.expense_date+' · '+who(x)+' · '+categoryLabelV21(x.category)+' · '+x.label+' · '+state(x),money(x.amount)])];for(const x of rows){const d=document.createElement('div');d.className='product';d.innerHTML=`<b>${safe(x.label)}</b> — ${money(x.amount)}<div class="small">${safe(x.expense_date)} · ${safe(who(x))} · ${safe(categoryLabelV21(x.category))}</div><div>${safe(state(x))}</div>${x.reimbursed_at?'<div class="small">Remboursée le '+safe(new Date(x.reimbursed_at).toLocaleString('fr-FR'))+'</div>':''}`;const bar=document.createElement('div');bar.className='actionBar';const add=(text,cls,fn)=>{const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;bar.append(b);};if(admin&&x.status==='pending'){add('Valider','green',()=>decide(x,'approved'));add('Refuser','red',()=>decide(x,'refused'));}if(admin&&x.status==='approved'&&!x.reimbursed_at)add('Enregistrer le remboursement','blue',()=>decide(x,'reimburse'));d.append(bar);$('noteRowsV22').append(d);}if(!rows.length)$('noteRowsV22').textContent='Aucune note de frais.';}catch(e){if(n===seq)$('noteStatusV22').textContent=errorText(e);}}
 async function decide(x,action){if(!admin||!currentUser||busy)return;if(!confirm(action==='reimburse'?'Confirmez que '+money(x.amount)+' a réellement été remboursé à l’employé(e). Aucun paiement automatique.':action==='approved'?'Valider cette note ?':'Refuser cette note ?'))return;busy=true;try{const r=action==='reimburse'?await sb.rpc('reimburse_expense_v22',{p_id:x.id}):await sb.rpc('review_daily_expense_v20',{p_id:x.id,p_status:action});if(r.error)throw r.error;await load();msg('Décision enregistrée.');}catch(e){msg(errorText(e),true);}finally{busy=false;}}
-$('noteSaveV22').onclick=async()=>{if(!currentUser||busy)return;const label=$('noteLabelV22').value.trim(),amount=Number($('noteAmountV22').value),expense_date=$('noteDateV22').value,category=$('noteCatV22').value;if(!label||!expense_date||!category||!Number.isFinite(amount)||amount<=0||Math.abs(amount*1000-Math.round(amount*1000))>0.00001)return msg('Vérifiez les champs et le montant (3 décimales maximum).',true);busy=true;$('noteSaveV22').disabled=true;try{const r=await sb.from('daily_expenses_v20').insert({label,amount,expense_date,category,expense_kind:'claim'});if(r.error)throw r.error;$('noteLabelV22').value='';$('noteAmountV22').value='';$('noteMonthV22').value=expense_date.slice(0,7);await load();msg('Note envoyée.');}catch(e){msg(errorText(e),true);}finally{busy=false;$('noteSaveV22').disabled=false;}};
+$('noteSaveV22').onclick=async()=>{if(!currentUser||busy)return;const label=$('noteLabelV22').value.trim(),amount=decimal235($('noteAmountV22').value),expense_date=$('noteDateV22').value,category=$('noteCatV22').value;if(!label||!expense_date||!category||!Number.isFinite(amount)||amount<=0||Math.abs(amount*1000-Math.round(amount*1000))>0.00001)return msg('Vérifiez les champs et le montant (3 décimales maximum).',true);busy=true;$('noteSaveV22').disabled=true;try{const r=await sb.from('daily_expenses_v20').insert({label,amount,expense_date,category,expense_kind:'claim'});if(r.error)throw r.error;$('noteLabelV22').value='';$('noteAmountV22').value='';$('noteMonthV22').value=expense_date.slice(0,7);await load();msg('Note envoyée.');}catch(e){msg(errorText(e),true);}finally{busy=false;$('noteSaveV22').disabled=false;}};
 $('noteReloadV22').onclick=async()=>{await loadCategoriesV21();fill();await load();};$('noteMonthV22').onchange=load;$('notePrintV22').onclick=()=>{if(admin&&currentUser&&report)printableA4('Rapport des notes de frais',report);};
 const oldTab=window.tab;window.tab=function(id){const r=oldTab.apply(this,arguments);if(id==='notesV22'&&currentUser){$('noteWhoV22').textContent=profile.full_name;$('notePrintV22').classList.toggle('hidden',!admin);void loadCategoriesV21().then(ok=>{if(ok&&currentUser&&!page.classList.contains('hidden')){fill();void load();}});}return r;};
 const oldLogout=window.logout;window.logout=function(){++seq;report=null;$('noteRowsV22').replaceChildren();$('noteStatusV22').textContent='';$('noteWhoV22').textContent='';$('noteLabelV22').value='';$('noteAmountV22').value='';$('noteCatV22').replaceChildren();return oldLogout.apply(this,arguments);};
@@ -2450,7 +2492,7 @@ button.red{background:#c83f3b;color:#fff}
     const src=document.querySelector('#nav button[data-tab="'+tab+'"]');
     return ({dashboardV23:'Tableau de bord',commande:'Commandes clients',specialPending:'Commandes en attente',accountManagementV12:'Comptes employés',documents:'Documents',notesV22:'Notes de frais',categoriesV21:'Catégories dépenses'})[tab]||cleanLabel(src?src.textContent:tab);
   }
-  function fmtMoney(n){try{return typeof money==='function'?money(n):(Number(n)||0).toFixed(3)+' TND';}catch(e){return (Number(n)||0).toFixed(3)+' TND';}}
+  function fmtMoney(n){try{return typeof money==='function'?money(n):money(n);}catch(e){return money(n);}}
   function fmtDate(dt){try{return new Date(dt).toLocaleString('fr-FR');}catch(e){return dt||'';}}
   function movementBadge(type){
     const key = type==='sale'?'sale':type==='purchase'?'purchase':type==='return'?'return':'other';
@@ -2468,7 +2510,7 @@ button.red{background:#c83f3b;color:#fff}
     const topbar=document.createElement('div'); topbar.id='v23Topbar';
     const pageWrap=document.createElement('div'); pageWrap.id='v23Pages';
     topbar.innerHTML=''
-      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V23.3</p></div>'
+      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V23.4.1</p></div>'
       +'<div class="v23-tools">'
       +'<label class="v23-search"><span>⌕</span><input id="v23GlobalSearch" type="search" placeholder="Rechercher dans le menu ou filtrer le stock…"></label>'
       +'<button class="v23-btn gray" type="button" onclick="refresh()">Actualiser</button>'
@@ -2491,7 +2533,7 @@ button.red{background:#c83f3b;color:#fff}
     pages.forEach(p=>pageWrap.appendChild(p));
 
     const brand=document.createElement('div'); brand.className='v23-brand';
-    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V23.3 — interface premium</p>';
+    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V23.4.1 — interface premium</p>';
     const user=document.createElement('div'); user.className='v23-user'; user.id='v23UserCard';
     user.innerHTML='<div class="v23-avatar">👤</div><div><div class="v23-user-name" id="v23UserName">Utilisateur</div><div class="v23-user-role" id="v23UserRole">Connexion requise</div></div>';
     sidebar.append(brand,user);
@@ -2501,9 +2543,9 @@ button.red{background:#c83f3b;color:#fff}
     const order=['dashboardV23','stock','achat','vente','produits','commande','specialPending','retours','finances','charges','dailyV20','notesV22','categoriesV21','salaires','accountManagementV12','historique','documents','donnees'];
     srcButtons.sort((a,b)=>(order.indexOf(a.dataset.tab)<0?999:order.indexOf(a.dataset.tab))-(order.indexOf(b.dataset.tab)<0?999:order.indexOf(b.dataset.tab)));
     const groups=[
-      ['Gestion commerciale','shopping-cart',['stock','achat','vente','produits','retours']],
+      ['Gestion commerciale','shopping-cart',['stock','achat','vente','produits','promotions234','retours']],
       ['Gestion des commandes','clipboard-list',['commande','specialPending']],
-      ['Finances & Comptabilité','chart',['finances','charges','dailyV20','notesV22','categoriesV21']],
+      ['Finances & Comptabilité','chart',['finances','tax234','charges','dailyV20','notesV22','categoriesV21']],
       ['Ressources humaines','users',['salaires','accountManagementV12']],
       ['Documents & Historique','folder',['documents','historique']],
       ['Administration','settings',['donnees']]
@@ -2661,5 +2703,58 @@ button.red{background:#c83f3b;color:#fff}
 #v23Sidebar .v23-menu-item[data-tab=dashboardV23]{margin:12px 0;background:#dfbb70;color:#102e50;}
 #v23Sidebar .v23-menu-item[data-tab=dashboardV23] svg{color:#102e50;}
 #v23Sidebar .v23-menu-group.collapsed .v23-group-items{display:none;}
-</style></body></html>
+</style><script>
+/* V23.4.1 — saisie française et aperçu sécurisé des achats décimaux.
+   Pas de changement implicite des unités ou des données existantes. */
+(function(){
+ const nativeValue=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+ function frenchInput(el){
+  if(!el||el.dataset.french235||el.id==='profitHistoryYear')return;
+  const previous=nativeValue.get.call(el)||el.getAttribute('value')||'';el.type='text';el.inputMode='decimal';el.autocomplete='off';el.dataset.french235='1';
+  Object.defineProperty(el,'value',{configurable:true,get(){return nativeValue.get.call(this);},set(v){nativeValue.set.call(this,String(v??'').replace(/^(\-?\d+)\.(\d+)$/,'$1,$2'));}});
+  el.value=previous;
+  el.addEventListener('blur',()=>{const raw=el.value.trim();if(raw&&Number.isFinite(decimal235(raw)))el.value=raw.replace('.',',');});
+ }
+ function localize(root){if(root instanceof HTMLInputElement&&root.type==='number')frenchInput(root);root.querySelectorAll?.('input[type=number]').forEach(frenchInput);}
+ localize(document);new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1)localize(n);}).observe(document.body,{childList:true,subtree:true});
+ const card=$('achat').querySelector('.card');
+ card.innerHTML=`<h2>🛒 Nouvel achat</h2><p class="notice">Saisissez les quantités et les prix avec une virgule. Les nouveaux produits sont créés avec l’achat.</p>
+ <label for="aSearchV16">Recherche produit</label><input id="aSearchV16" autocomplete="off" placeholder="Nom du produit ou code-barres"><div id="aSuggestionsV17" class="v15Suggestions hidden"></div>
+ <label>Code-barres / Scanner</label><div class="row"><input id="aCode" autocomplete="off" placeholder="Code-barres"><button class="blue" type="button" onclick="scan('a')">📷</button></div><div id="aFound" class="small"></div>
+ <button id="aNew235" type="button" class="gray full">＋ Nouveau produit</button>
+ <div id="aDetails235" class="hidden"><h3 id="aTitle235">Produit</h3>
+ <label>Nom du produit</label><input id="aName235"><label>Code-barres (facultatif)</label><input id="aNewCode235">
+ <label>Catégorie</label><select id="aCat235"></select><label>Dimension / Type</label><div class="row"><select id="aFormat235"></select><button class="gray" type="button" id="aNewFormat235">＋</button></div>
+ <label>Unité d'achat</label><select id="purchaseUnit"><option value="meter">Mètre carré</option><option value="piece">Pièce</option></select>
+ <div id="aCapacityBox235"><label>Métrage par carton (m²)</label><input id="aCarton234" type="number" placeholder="1,89"><div id="aCapNote235" class="small"></div></div>
+ <label>Quantité achetée</label><input id="aQty" type="number" placeholder="100,72"><div id="aCartons235"><label>Nombre total de cartons (automatique)</label><input id="aCount234" readonly><div id="aWarn234" class="small"></div></div>
+ <label id="aPriceLabel235">Prix d'achat unitaire HT (TND)</label><input id="aPrice" type="number" placeholder="15,500"><div class="small" id="aLineTotal235"></div><button class="blue full" type="button" id="aAdd235">Ajouter cet article</button></div>
+ <h3>Articles de l'achat</h3><div id="purchaseLines234"></div><label>Type d'achat</label><select id="purchaseType"><option value="avec_facture">Avec facture</option><option value="sans_facture">Sans facture</option></select>
+ <label>Fournisseur *</label><input id="purchaseSupplier"><label>Date d'achat</label><input id="purchaseDate234" type="date"><div id="purchaseInvoiceBox"><label>Numéro de facture *</label><input id="purchaseInvoice"></div>
+ <div id="financeFields234"><label>Remise fournisseur (%)</label><input id="supplierDiscount234" type="number" value="0"><label>Retenue (%) — 0 si non applicable</label><input id="retention234" type="number" value="1"></div><div class="notice" id="purchaseTotal234"></div><button class="green full" id="aSave235" type="button">Enregistrer l'achat</button>`;
+ localize(card);$('purchaseDate234').value=isoToday();
+ let selected=null,fresh=false,localFormats=[];lines234=[];
+ const num=id=>decimal235($(id).value);const round=n=>Math.round(n*1000)/1000;const pos=n=>Number.isFinite(n)&&n>0;
+ const options=(el,rows,selectedValue)=>{el.replaceChildren(new Option('— Choisir —',''));for(const x of rows)el.add(new Option(x,x));if(selectedValue&&!rows.includes(selectedValue))el.add(new Option(selectedValue,selectedValue));el.value=selectedValue||'';};
+ function catalog(cat='',format=''){const cats=[...new Set([...categories234.map(x=>x.name),...products.map(x=>x.category_name).filter(Boolean),...localFormats.map(x=>x.cat)])];options($('aCat235'),cats,cat);formatOptions(format);}
+ function formatOptions(value=''){const cat=$('aCat235').value,id=categories234.find(c=>c.name===cat)?.id;const names=[...new Set([...formats234.filter(f=>String(f.category_id)===String(id)).map(f=>f.name),...products.filter(p=>p.category_name===cat).map(p=>p.product_format).filter(Boolean),...localFormats.filter(f=>f.cat===cat).map(f=>f.name)])];options($('aFormat235'),names,value);}
+ function suggestCapacity(){const cat=$('aCat235').value,dim=$('aFormat235').value,id=categories234.find(c=>c.name===cat)?.id;const f=formats234.find(x=>String(x.category_id)===String(id)&&x.name===dim);const vals=[...new Set([...products.filter(p=>p.category_name===cat&&p.product_format===dim&&p.sale_unit==='meter').map(p=>Number(p.meters_per_carton)),Number(f?.default_meters_per_carton),...lines234.filter(x=>x.category===cat&&x.format===dim&&x.unit==='meter').map(x=>Number(x.capacity))].filter(pos))];$('aCarton234').value=vals.length===1?fmt235(vals[0]):'';$('aCapNote235').textContent=vals.length===1?'Métrage récupéré automatiquement — vérifiez le carton.':vals.length>1?'Plusieurs métrages connus : '+vals.map(v=>fmt235(v)).join(' / ')+' m². Saisissez le bon.':'Saisissez le métrage exact.';calc();}
+ function select(p){selected=p;fresh=false;$('aSearchV16').value=p.name;$('aCode').value=p.barcode??'';$('aSuggestionsV17').classList.add('hidden');$('aFound').textContent='Produit existant — stock : '+fmt235(p.stock_quantity);$('aDetails235').classList.remove('hidden');$('aTitle235').textContent='Produit existant';$('aName235').value=p.name;$('aNewCode235').value=p.barcode??'';catalog(p.category_name||'',p.product_format||'');$('purchaseUnit').value=p.sale_unit||'piece';$('aCarton234').value=p.meters_per_carton==null?'':fmt235(p.meters_per_carton);$('aCapNote235').textContent='Fiche verrouillée. Modifications dans Produits uniquement.';$('aQty').value='';$('aPrice').value='';for(const id of ['aName235','aNewCode235','aCat235','aFormat235','purchaseUnit','aCarton234','aNewFormat235'])$(id).disabled=true;calc();}
+ function search(raw,exact=false){if(!admin||!currentUser)return;selected=null;fresh=false;$('aDetails235').classList.add('hidden');const panel=$('aSuggestionsV17');panel.replaceChildren();const q=raw.trim().toLowerCase();if(!q){panel.classList.add('hidden');$('aFound').textContent='';return;}const matches=products.filter(p=>!p.archived&&(String(p.name).toLowerCase().includes(q)||String(p.barcode??'').toLowerCase().includes(q)));const barcode=matches.find(p=>p.barcode&&String(p.barcode).toLowerCase()===q);if(exact&&barcode){select(barcode);return;}for(const p of matches.slice(0,40)){const b=document.createElement('button');b.type='button';b.textContent=p.name+' • '+(p.product_format||'Dimension non renseignée')+' • '+(p.sale_unit==='meter'?fmt235(p.meters_per_carton)+' m²/carton':'Pièce');b.onclick=()=>select(p);panel.append(b);}panel.classList.remove('hidden');$('aFound').textContent=matches.length?'Choisissez un produit.':'Produit introuvable. Cliquez sur Nouveau produit.';}
+ function startNew(){if(!admin)return;const typed=$('aSearchV16').value;selected=null;fresh=true;$('aSuggestionsV17').classList.add('hidden');$('aDetails235').classList.remove('hidden');$('aTitle235').textContent='Nouveau produit';$('aName235').value=products.some(p=>p.name===typed)?'':typed;$('aNewCode235').value='';catalog('Carrelage');$('purchaseUnit').value='meter';$('aCarton234').value='';$('aQty').value='';$('aPrice').value='';$('aCapNote235').textContent='Choisissez la dimension.';for(const id of ['aName235','aNewCode235','aCat235','aFormat235','purchaseUnit','aCarton234','aNewFormat235'])$(id).disabled=false;calc();}
+ function resetLine(){selected=null;fresh=false;for(const id of ['aCode','aSearchV16','aFound','aName235','aNewCode235','aQty','aPrice','aCarton234'])if($(id).tagName==='INPUT')$(id).value='';else $(id).textContent='';$('aDetails235').classList.add('hidden');$('aSuggestionsV17').classList.add('hidden');}
+ function totals(){const invoice=$('purchaseType').value==='avec_facture',gross=round(lines234.reduce((a,x)=>a+x.quantity*x.unit_price,0)),d=num('supplierDiscount234'),r=num('retention234');if(invoice&&(!Number.isFinite(d)||d<0||d>100||!Number.isFinite(r)||r<0||r>100))return null;const remise=invoice?round(gross*d/100):0,net=gross-remise,vat=invoice?round(net*.19):0,stamp=invoice&&lines234.length?1:0,ttc=round(net+vat+stamp),rs=invoice&&net+vat>=1000?round((net+vat)*r/100):0;return {invoice,gross,remise,net,vat,stamp,ttc,rs,pay:round(ttc-rs)};}
+ function calc(){const meter=$('purchaseUnit').value==='meter',q=num('aQty'),cap=num('aCarton234'),price=num('aPrice'),valid=pos(q)&&pos(cap),n=valid?Math.floor(q/cap+1e-9):0,rest=valid?round(q-n*cap):0;$('aCapacityBox235').classList.toggle('hidden',!meter);$('aCartons235').classList.toggle('hidden',!meter);$('aCount234').value=valid?String(n):'';$('aWarn234').textContent=meter&&rest>0?'Reste : '+fmt235(rest)+' m² — carton incomplet.':'';$('aLineTotal235').textContent=pos(q)&&$('aPrice').value!==''&&Number.isFinite(price)&&price>=0?'Montant : '+money(round(q*price)):'';const t=totals(),invoice=$('purchaseType').value==='avec_facture';$('aPriceLabel235').textContent='Prix d’achat unitaire '+(invoice?'HT ':'')+'(TND)';$('financeFields234').classList.toggle('hidden',!invoice);$('purchaseInvoiceBox').classList.toggle('hidden',!invoice);$('purchaseType').disabled=lines234.length>0;$('purchaseTotal234').textContent=t?(invoice?'Brut HT : '+money(t.gross)+' • Remise : '+money(t.remise)+' • Net HT : '+money(t.net)+' • TVA 19 % : '+money(t.vat)+' • Timbre : '+money(t.stamp)+' • TTC : '+money(t.ttc)+' • Retenue : '+money(t.rs)+' • Net à payer : '+money(t.pay):'Total : '+money(t.gross)):'Remise ou retenue invalide.';$('purchaseLines234').replaceChildren();for(const [i,x] of lines234.entries()){const row=document.createElement('div');row.className='product';const text=document.createElement('div');text.textContent=x.name+' — '+fmt235(x.quantity)+' '+(x.unit==='meter'?'m²':'pièce(s)')+' × '+money(x.unit_price);const b=document.createElement('button');b.className='gray';b.textContent='Retirer';b.onclick=()=>{lines234.splice(i,1);calc();};row.append(text,b);$('purchaseLines234').append(row);}$('aSave235').disabled=!lines234.length||!t||!!selected||fresh;$('aSave235').textContent='Enregistrer l’achat';}
+ function add(){if(!admin||busy||(!fresh&&!selected))return;const q=num('aQty'),cap=num('aCarton234'),price=num('aPrice'),unit=$('purchaseUnit').value,name=$('aName235').value.trim(),code=$('aNewCode235').value.trim(),cat=$('aCat235').value,format=$('aFormat235').value;if(!name||!cat||!format||!pos(q)||!$('aPrice').value||!Number.isFinite(price)||price<0||Math.abs(q*1000-Math.round(q*1000))>1e-6||unit==='piece'&&!Number.isInteger(q)||unit==='meter'&&(!pos(cap)||Math.abs(cap*1000-Math.round(cap*1000))>1e-6))return msg('Complétez la fiche, la quantité et le prix. Trois décimales maximum.',true);if(fresh&&[...products,...lines234].some(p=>String(p.name).trim().toLowerCase()===name.toLowerCase()||code&&String(p.barcode??'')===code))return msg('Produit déjà enregistré ou ajouté. Utilisez Recherche produit.',true);if(unit==='meter'&&Math.abs(q/cap-Math.round(q/cap))>1e-7)return msg('Quantité hors carton complet. Vérifiez le reste.',true);const preview=false;lines234.push({product_id:selected?.id??null,name,barcode:code,category:cat,format,unit,capacity:cap,quantity:q,unit_price:price,preview});resetLine();calc();}
+ $('aSearchV16').addEventListener('input',()=>{$('aCode').value='';search($('aSearchV16').value);});$('aCode').addEventListener('input',()=>{$('aSearchV16').value='';search($('aCode').value,true);});$('aNew235').onclick=startNew;$('aCat235').onchange=()=>{formatOptions();$('purchaseUnit').value=$('aCat235').value==='Carrelage'?'meter':'piece';suggestCapacity();};$('aFormat235').onchange=suggestCapacity;$('aNewFormat235').onclick=()=>{if(!fresh)return;const cat=$('aCat235').value;if(!cat)return msg('Choisissez la catégorie.',true);const name=prompt('Nouvelle dimension / type')?.trim();if(!name)return;localFormats.push({cat,name});formatOptions(name);suggestCapacity();};for(const id of ['aQty','aPrice','aCarton234','purchaseUnit','purchaseType','supplierDiscount234','retention234'])$(id).addEventListener('input',calc);$('aAdd235').onclick=add;
+ const priorLookup=lookup;lookup=function(t){if(t==='a'){search($('aCode').value,true);return;}return priorLookup(t);};
+ calcPurchase234=calc;addPurchaseLine234=add;
+ purchase=async function(){if(!admin||busy||!lines234.length||selected||fresh)return;const t=totals();if(!t||!$('purchaseSupplier').value.trim()||!$('purchaseDate234').value||(t.invoice&&!$('purchaseInvoice').value.trim()))return msg('Complétez les informations de la facture.',true);if(!confirm('Net à payer : '+money(t.pay)+'\nConfirmer cet achat réel ?'))return;busy=true;purchaseId234??=crypto.randomUUID();try{await rpc234('save_purchase_v2341',{p_type:$('purchaseType').value,p_supplier:$('purchaseSupplier').value.trim(),p_invoice:$('purchaseInvoice').value.trim(),p_purchase_date:$('purchaseDate234').value,p_items:lines234.map(({product_id,quantity,unit_price,name,barcode,category,format,unit,capacity})=>({product_id,quantity,unit_price,name,barcode,category,format,unit,capacity})),p_discount_percent:t.invoice?num('supplierDiscount234'):0,p_stamp:true,p_withholding_percent:t.invoice?num('retention234'):0,p_request_id:purchaseId234});lines234=[];purchaseId234=null;localFormats=[];resetLine();calc();await refresh();await loadCatalog234();msg('Achat enregistré.');}catch(e){msg(errorText(e),true);}finally{busy=false;}};$('aSave235').onclick=()=>purchase();
+ const oldTab=window.tab;window.tab=function(id){const result=oldTab.apply(this,arguments);if(id==='achat'&&admin&&currentUser)void loadCatalog234().then(()=>{if(fresh)catalog($('aCat235').value,$('aFormat235').value);}).catch(e=>msg(errorText(e),true));return result;};
+ const oldLogout=window.logout;window.logout=function(){lines234=[];localFormats=[];purchaseId234=null;resetLine();calc();return oldLogout.apply(this,arguments);};
+ calc();
+})();
+
+</script>
+</body></html>
   
