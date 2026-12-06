@@ -138,7 +138,7 @@ async function boot(){
   currentUser=user;profile=r.data;admin=profile.role==='admin';
   $('who').textContent=profile.full_name;$('role').textContent=admin?'Administrateur':'Employée';
   document.querySelectorAll('.adminOnly').forEach(e=>e.classList.toggle('hidden',!admin));
-  $('loginPage').classList.add('hidden');$('app').classList.remove('hidden');tab('stock');await refresh();
+  $('loginPage').classList.add('hidden');$('app').classList.remove('hidden');tab('dashboardV23');await refresh();
  })();
  try{return await bootTaskV13;}finally{bootTaskV13=null;}
 }
@@ -2445,10 +2445,10 @@ button.red{background:#c83f3b;color:#fff}
 (function(){
   const $ = id => document.getElementById(id);
   function cleanLabel(text){return String(text||'').replace(/[📦🛒💰🏷️🧾📈💸↩️💾💵⚙️]/g,'').trim();}
-  function iconFor(tab){return ({stock:'📦',achat:'🛒',vente:'💰',produits:'🏷️',historique:'🧾',finances:'📈',charges:'💸',retours:'↩️',donnees:'💾',dailyV20:'🛍️',salaires:'💵',categoriesV21:'⚙️',notesV22:'🧾'})[tab]||'•';}
+  function iconFor(tab){return ({dashboardV23:'▦',commande:'▤',specialPending:'◷',documents:'▧',accountManagementV12:'♙',stock:'📦',achat:'🛒',vente:'💰',produits:'🏷️',historique:'🧾',finances:'📈',charges:'💸',retours:'↩️',donnees:'💾',dailyV20:'🛍️',salaires:'💵',categoriesV21:'⚙️',notesV22:'🧾'})[tab]||'•';}
   function titleFor(tab){
     const src=document.querySelector('#nav button[data-tab="'+tab+'"]');
-    return cleanLabel(src?src.textContent:tab);
+    return ({dashboardV23:'Tableau de bord',commande:'Commandes clients',specialPending:'Commandes en attente',accountManagementV12:'Comptes employés',documents:'Documents',notesV22:'Notes de frais',categoriesV21:'Catégories dépenses'})[tab]||cleanLabel(src?src.textContent:tab);
   }
   function fmtMoney(n){try{return typeof money==='function'?money(n):(Number(n)||0).toFixed(3)+' TND';}catch(e){return (Number(n)||0).toFixed(3)+' TND';}}
   function fmtDate(dt){try{return new Date(dt).toLocaleString('fr-FR');}catch(e){return dt||'';}}
@@ -2486,47 +2486,11 @@ button.red{background:#c83f3b;color:#fff}
     user.innerHTML='<div class="v23-avatar">👤</div><div><div class="v23-user-name" id="v23UserName">Utilisateur</div><div class="v23-user-role" id="v23UserRole">Connexion requise</div></div>';
     sidebar.append(brand,user);
 
+    const db=document.createElement('button');db.dataset.tab='dashboardV23';db.textContent='Tableau de bord';db.onclick=()=>window.tab('dashboardV23');$('nav').prepend(db);
     const srcButtons=[...document.querySelectorAll('#nav button')];
-    const groups=[
-      {name:'Gestion commerciale', tabs:['stock','achat','vente','produits','historique','retours']},
-      {name:'Gestion financière', tabs:['finances','charges','dailyV20','salaires','notesV22','categoriesV21']},
-      {name:'Administration', tabs:['donnees']}
-    ];
-    const used=new Set();
-    groups.forEach((g,idx)=>{
-      const available=g.tabs.filter(tab=>srcButtons.some(b=>b.dataset.tab===tab));
-      if(!available.length) return;
-      available.forEach(t=>used.add(t));
-      const wrap=document.createElement('div'); wrap.className='v23-menu-group'+(idx>0?' collapsed':''); wrap.dataset.group=g.name;
-      const header=document.createElement('button'); header.type='button'; header.className='v23-group-header';
-      header.innerHTML='<span class="left"><span>'+iconFor(available[0])+'</span><span>'+g.name+'</span></span><span class="chev">⌄</span>';
-      header.onclick=()=>wrap.classList.toggle('collapsed');
-      const items=document.createElement('div'); items.className='v23-group-items';
-      available.forEach(tab=>{
-        const src=srcButtons.find(b=>b.dataset.tab===tab); if(!src) return;
-        const item=document.createElement('button'); item.type='button'; item.className='v23-menu-item '+src.className; item.dataset.tab=tab;
-        item.innerHTML='<span class="labelwrap"><span class="mini">'+iconFor(tab)+'</span><span class="lbl">'+titleFor(tab)+'</span></span><span>›</span>';
-        item.onclick=()=>window.tab(tab);
-        items.appendChild(item);
-      });
-      wrap.append(header,items); sidebar.appendChild(wrap);
-    });
-    const leftovers=srcButtons.filter(b=>!used.has(b.dataset.tab));
-    if(leftovers.length){
-      const wrap=document.createElement('div'); wrap.className='v23-menu-group collapsed';
-      const header=document.createElement('button'); header.type='button'; header.className='v23-group-header';
-      header.innerHTML='<span class="left"><span>⋯</span><span>Autres</span></span><span class="chev">⌄</span>';
-      header.onclick=()=>wrap.classList.toggle('collapsed');
-      const items=document.createElement('div'); items.className='v23-group-items';
-      leftovers.forEach(src=>{
-        const tab=src.dataset.tab;
-        const item=document.createElement('button'); item.type='button'; item.className='v23-menu-item '+src.className; item.dataset.tab=tab;
-        item.innerHTML='<span class="labelwrap"><span class="mini">'+iconFor(tab)+'</span><span class="lbl">'+titleFor(tab)+'</span></span><span>›</span>';
-        item.onclick=()=>window.tab(tab); items.appendChild(item);
-      });
-      wrap.append(header,items); sidebar.appendChild(wrap);
-    }
-
+    const order=['dashboardV23','stock','achat','vente','produits','commande','specialPending','retours','finances','charges','dailyV20','notesV22','categoriesV21','salaires','accountManagementV12','historique','documents','donnees'];
+    srcButtons.sort((a,b)=>(order.indexOf(a.dataset.tab)<0?999:order.indexOf(a.dataset.tab))-(order.indexOf(b.dataset.tab)<0?999:order.indexOf(b.dataset.tab)));
+    for(const src of srcButtons){const id=src.dataset.tab;const item=document.createElement('button');item.type='button';item.className='v23-menu-item';item.dataset.tab=id;const label=document.createElement('span');label.className='lbl';label.textContent=titleFor(id);const ico=document.createElement('span');ico.className='mini';ico.textContent=iconFor(id);item.append(ico,label);item.onclick=()=>window.tab(id);sidebar.append(item);}
     const stock=$('stock');
     if(stock && !$('v23StockDashboard')){
       const dash=document.createElement('div'); dash.id='v23StockDashboard';
@@ -2553,27 +2517,24 @@ button.red{background:#c83f3b;color:#fff}
         +'<button type="button" class="v23-quick-btn" data-jump="historique"><span class="qicon">🧾</span><span>Voir l’historique</span></button>'
         +'</div></div></div></div>'
         +'<div class="v23-panel"><div class="v23-list-head"><div><div class="v23-list-title">Derniers mouvements</div><div class="v23-muted">Activité récente du magasin</div></div></div><div id="v23RecentMoves" class="v23-recent-list"></div></div>';
-      stock.insertBefore(dash, stock.firstChild);
+      const page=document.createElement('section');page.id='dashboardV23';page.className='page hidden';page.append(dash);pageWrap.prepend(page);
+      dash.querySelector('.v23-quick-grid')?.closest('.v23-panel').remove();
+      const value=document.createElement('div');value.className='v23-kpi adminOnly';value.innerHTML='<div class="caption">Valeur du stock</div><div class="value" id="v23StockValue">—</div>';dash.querySelector('.v23-kpis').append(value);
+      const more=document.createElement('button');more.className='gray full';more.textContent='Voir tout l’historique';more.onclick=()=>window.tab('historique');$('v23RecentMoves').after(more);
+
       dash.querySelectorAll('[data-jump]').forEach(btn=>btn.addEventListener('click',()=>window.tab(btn.dataset.jump)));
     }
-    const search=$('v23GlobalSearch');
-    if(search){ search.addEventListener('input',function(){
-      const q=this.value.toLowerCase().trim();
-      document.querySelectorAll('.v23-menu-item').forEach(item=>{
-        const txt=item.innerText.toLowerCase();
-        item.style.display = (!q || txt.includes(q) || activeTab()==='stock') ? '' : 'none';
-      });
-      if(activeTab()==='stock' && $('search')){ $('search').value=this.value; if(typeof renderStock==='function') renderStock(); }
-    }); }
+    const search=$('v23GlobalSearch');if(search)search.addEventListener('input',function(){if(activeTab()==='stock'){ $('search').value=this.value;renderStock(); }});
+    if(search)search.closest('label').remove();
   }
 
   function renderChart(){
     const mount=$('v23ChartMount'); if(!mount) return;
     const all=(typeof movements!=="undefined"?movements:[]).filter(m=>m && m.movement_type==='sale');
-    const days=30, arr=[]; const now=new Date(); now.setHours(0,0,0,0);
+    const days=30, arr=[]; const now=new Date(new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Tunis'})+'T12:00:00Z');
     const map={};
     all.forEach(m=>{ const d=new Date(m.created_at); d.setHours(0,0,0,0); const key=new Date(m.created_at).toLocaleDateString('en-CA',{timeZone:'Africa/Tunis'}); map[key]=(map[key]||0)+(Number(m.quantity)||0)*(Number(m.unit_price)||0); });
-    for(let i=days-1;i>=0;i--){ const d=new Date(now); d.setDate(now.getDate()-i); const key=d.toLocaleDateString('en-CA'); arr.push({key,label:d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),value:map[key]||0}); }
+    for(let i=days-1;i>=0;i--){ const d=new Date(now); d.setUTCDate(now.getUTCDate()-i); const key=d.toISOString().slice(0,10); arr.push({key,label:d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),value:map[key]||0}); }
     const values=arr.map(x=>x.value); const max=Math.max(...values,1); const total=values.reduce((a,b)=>a+b,0);
     const w=760,h=220,p=24,innerW=w-p*2,innerH=h-p*2;
     const pts=arr.map((x,i)=>{ const xx=p+(innerW*(arr.length===1?0:i/(arr.length-1))); const yy=p+innerH-(x.value/max)*innerH; return [xx,yy]; });
@@ -2619,8 +2580,9 @@ button.red{background:#c83f3b;color:#fff}
       item.classList.toggle('hidden', hidden || (!admin && src?.classList.contains('adminOnly'))); item.style.display='';
     });
     if($('v23CurrentTitle')) $('v23CurrentTitle').textContent = titleFor(tab) || 'Tableau de bord';
-    if($('v23CurrentHint')) $('v23CurrentHint').textContent = tab==='stock' ? 'Vue synthétique du magasin et du stock' : 'Section active : '+(titleFor(tab)||tab);
+    if($('v23CurrentHint')) $('v23CurrentHint').textContent = tab==='dashboardV23' ? 'Vue synthétique du magasin et du stock' : 'Section active : '+(titleFor(tab)||tab);
     document.querySelectorAll('.v23-kpi.k3,.v23-kpi.k4,.v23-chart,.v23-quick-btn,.v23-menu-group').forEach(el=>{if(el.classList.contains('v23-menu-group')){el.classList.toggle('hidden',!Array.from(el.querySelectorAll('.v23-menu-item')).some(x=>!x.classList.contains('hidden')));}else el.classList.toggle('hidden',!admin);}); if($('v23RecentMoves')) $('v23RecentMoves').closest('.v23-panel').classList.toggle('hidden',!admin);
+    if($('v23StockValue')) { $('v23StockValue').textContent=admin?$('sValue').textContent:'—';$('v23StockValue').parentElement.classList.toggle('hidden',!admin); }
     if($('v23Products')) $('v23Products').textContent = $('sProducts')?.textContent || '0';
     if($('v23Pieces')) $('v23Pieces').textContent = $('sPieces')?.textContent || '0';
     if($('v23Profit')) $('v23Profit').textContent = $('sProfit')?.textContent || '0';
@@ -2634,7 +2596,7 @@ button.red{background:#c83f3b;color:#fff}
   const observe = ()=> setTimeout(syncEnhancedUI, 0);
   document.addEventListener('DOMContentLoaded', observe);
   window.addEventListener('load', observe);
-  const oldTab=window.tab; if(typeof oldTab==='function'){ window.tab=function(){ const r=oldTab.apply(this,arguments); setTimeout(syncEnhancedUI,0); return r; }; }
+  const oldTab=window.tab; if(typeof oldTab==='function'){ window.tab=function(){ const id=arguments[0];buildShell();if(!currentUser||!$(id)||(!admin&&$(id).classList.contains('adminOnly')))return; const r=oldTab.apply(this,arguments); syncEnhancedUI(); window.scrollTo(0,0);$('v23Main').scrollTop=0;return r; }; }
   const oldRefresh=window.refresh; if(typeof oldRefresh==='function'){ window.refresh=async function(){ const r=await oldRefresh.apply(this,arguments); setTimeout(syncEnhancedUI,0); return r; }; }
   const oldRender=window.render; if(typeof oldRender==='function'){ window.render=function(){ const r=oldRender.apply(this,arguments); setTimeout(syncEnhancedUI,0); return r; }; }
   const oldLogout=window.logout; if(typeof oldLogout==='function'){ window.logout=function(){ const r=oldLogout.apply(this,arguments); setTimeout(syncEnhancedUI,0); return r; }; }
@@ -2642,5 +2604,7 @@ button.red{background:#c83f3b;color:#fff}
 })();
 </script>
 
-</body></html>
+<style>
+#app{padding:12px}#v23Shell{grid-template-columns:245px minmax(0,1fr);gap:14px;align-items:start}#v23Sidebar{position:sticky;top:12px;height:calc(100dvh - 24px);padding:12px 9px;border-radius:15px;overflow:auto}#v23Sidebar .v23-menu-item{font-size:13px;margin:1px 0;padding:5px 7px;gap:7px;justify-content:flex-start;min-height:34px}#v23Sidebar .lbl{white-space:normal;overflow:visible;text-overflow:clip}#v23Sidebar .mini{width:25px;height:25px;font-size:14px}#v23Sidebar .v23-brand{padding:5px 5px 10px;margin-bottom:8px}#v23Sidebar .v23-brand h1{font-size:19px}#v23Sidebar .v23-user{padding:8px;margin-bottom:8px;gap:7px}#v23Sidebar .v23-avatar{width:28px;height:28px;font-size:14px}#v23Sidebar .v23-user-name{font-size:13px}#v23Sidebar .v23-user-role{font-size:11px}#v23Topbar{position:sticky;top:0;z-index:5;flex-wrap:wrap}#v23StockDashboard{display:flex;flex-direction:column}#v23StockDashboard .v23-split{display:block}#v23StockDashboard .v23-chart{box-shadow:none}#v23StockDashboard .v23-kpis{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}#v23Pages{min-width:0}#v23Main{min-width:0}#v23Pages .page{overflow-wrap:anywhere}#stock>.card:first-of-type{display:none}#scanPanel{position:fixed;z-index:30;right:12px;top:12px;width:min(420px,90vw);max-height:95vh;overflow:auto} @media(max-width:760px){#app{padding:5px}#v23Shell{grid-template-columns:132px minmax(0,1fr);gap:6px}#v23Sidebar{top:5px;height:calc(100dvh - 10px);padding:5px;border-radius:10px}#v23Sidebar .v23-brand h1{font-size:14px}#v23Sidebar .v23-menu-item{font-size:11px;padding:4px 3px;gap:4px;min-height:29px}#v23Sidebar .mini{width:18px;height:18px;font-size:11px}#v23Sidebar .v23-user-name{font-size:11px}#v23Sidebar .v23-avatar{display:none}#v23Topbar{padding:8px;border-radius:12px;gap:5px} .v23-titlebox h2{font-size:18px}.v23-titlebox p{font-size:11px}.v23-tools{gap:4px}.v23-btn{padding:7px;font-size:11px}#app .card,.v23-panel{padding:9px;border-radius:12px}#v23StockDashboard .v23-kpis{grid-template-columns:1fr}.v23-kpi{padding:10px}.v23-kpi .value{font-size:18px}.v23-kpi .icon{width:28px;height:28px;font-size:14px}.v23-chart-title,.v23-list-title{font-size:16px}.v23-chart-svg{height:150px}#v23Pages input,#v23Pages select{min-width:0;max-width:100%}#v23Pages .row{flex-wrap:wrap}}@media print{#v23Sidebar,#v23Topbar{display:none!important}#v23Shell{display:block}}
+</style></body></html>
   
