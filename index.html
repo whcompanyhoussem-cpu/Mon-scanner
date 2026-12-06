@@ -2,7 +2,7 @@
 <html lang="fr"><head><link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon Scanner">
-<meta name="application-version" content="2026-12-06-dashboard-v23">
+<meta name="application-version" content="2026-12-06-dashboard-v23.2">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro — Gestion</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#183047;font:15px Arial,sans-serif}header{background:#123d68;color:#fff;padding:17px;text-align:center}h1{margin:0;font-size:24px}header p{margin:7px 0 0}main{max-width:760px;margin:auto;padding:12px}.card{background:white;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #0001}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}button{border:0;border-radius:9px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer}nav button{background:white;color:#123d68}nav button.active,.blue{background:#123d68;color:white}.green{background:#15804e;color:white}.gray{background:#e8edf2;color:#223a51}.red{background:#bd3939;color:white}.full{width:100%;margin-top:10px}.hidden{display:none!important}h2{font-size:19px;margin:0 0 12px}label{display:block;font-weight:bold;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #ccd6df;border-radius:9px;font-size:16px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.product{border:1px solid #dbe4ed;border-radius:10px;padding:12px;margin:9px 0}.small{font-size:13px;color:#617285;margin-top:6px}.price{color:#087044;font-weight:bold}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#eaf2fa;padding:12px;border-radius:10px}.stat b{display:block;font-size:20px;margin-top:6px}.notice{background:#fff4d8;padding:10px;border-radius:8px;font-size:13px;line-height:1.5}.error{background:#ffe4e4;color:#8a1c1c;padding:10px;border-radius:8px;white-space:pre-wrap}.ok{background:#e3f5eb;color:#08633b;padding:10px;border-radius:8px}#reader{width:100%}button:disabled{opacity:.55} .flex{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -2468,12 +2468,22 @@ button.red{background:#c83f3b;color:#fff}
     const topbar=document.createElement('div'); topbar.id='v23Topbar';
     const pageWrap=document.createElement('div'); pageWrap.id='v23Pages';
     topbar.innerHTML=''
-      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V23</p></div>'
+      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V23.3</p></div>'
       +'<div class="v23-tools">'
       +'<label class="v23-search"><span>⌕</span><input id="v23GlobalSearch" type="search" placeholder="Rechercher dans le menu ou filtrer le stock…"></label>'
       +'<button class="v23-btn gray" type="button" onclick="refresh()">Actualiser</button>'
       +'<button class="v23-btn red" type="button" onclick="logout()">Déconnexion</button>'
       +'</div>';
+    const menuToggle=document.createElement('button');menuToggle.id='v232MenuToggle';menuToggle.type='button';menuToggle.textContent='☰ Menu';menuToggle.setAttribute('aria-controls','v23Sidebar');menuToggle.setAttribute('aria-expanded','false');
+    topbar.prepend(menuToggle);
+    const closeMenu=document.createElement('button');closeMenu.id='v232CloseMenu';closeMenu.type='button';closeMenu.textContent='✕ Fermer le menu';sidebar.prepend(closeMenu);
+    const backdrop=document.createElement('button');backdrop.id='v232Backdrop';backdrop.type='button';backdrop.setAttribute('aria-label','Fermer le menu');shell.append(backdrop);
+    function menuState(open,focus){shell.classList.toggle('v232-menu-open',open);menuToggle.setAttribute('aria-expanded',String(open));if(focus)(open?closeMenu:menuToggle).focus({preventScroll:true});}
+    menuToggle.onclick=()=>menuState(!shell.classList.contains('v232-menu-open'),true);
+    closeMenu.onclick=backdrop.onclick=()=>menuState(false,true);
+    sidebar.addEventListener('click',e=>{if(e.target.closest('.v23-menu-item'))menuState(false,true);});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&shell.classList.contains('v232-menu-open'))menuState(false,true);});
+    new MutationObserver(()=>{if(app.classList.contains('hidden'))menuState(false,false);}).observe(app,{attributes:true,attributeFilter:['class']});
     main.appendChild(topbar);
     main.appendChild(pageWrap);
     shell.append(sidebar,main);
@@ -2481,7 +2491,7 @@ button.red{background:#c83f3b;color:#fff}
     pages.forEach(p=>pageWrap.appendChild(p));
 
     const brand=document.createElement('div'); brand.className='v23-brand';
-    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V23 — interface premium</p>';
+    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V23.3 — interface premium</p>';
     const user=document.createElement('div'); user.className='v23-user'; user.id='v23UserCard';
     user.innerHTML='<div class="v23-avatar">👤</div><div><div class="v23-user-name" id="v23UserName">Utilisateur</div><div class="v23-user-role" id="v23UserRole">Connexion requise</div></div>';
     sidebar.append(brand,user);
@@ -2490,7 +2500,22 @@ button.red{background:#c83f3b;color:#fff}
     const srcButtons=[...document.querySelectorAll('#nav button')];
     const order=['dashboardV23','stock','achat','vente','produits','commande','specialPending','retours','finances','charges','dailyV20','notesV22','categoriesV21','salaires','accountManagementV12','historique','documents','donnees'];
     srcButtons.sort((a,b)=>(order.indexOf(a.dataset.tab)<0?999:order.indexOf(a.dataset.tab))-(order.indexOf(b.dataset.tab)<0?999:order.indexOf(b.dataset.tab)));
-    for(const src of srcButtons){const id=src.dataset.tab;const item=document.createElement('button');item.type='button';item.className='v23-menu-item';item.dataset.tab=id;const label=document.createElement('span');label.className='lbl';label.textContent=titleFor(id);const ico=document.createElement('span');ico.className='mini';ico.textContent=iconFor(id);item.append(ico,label);item.onclick=()=>window.tab(id);sidebar.append(item);}
+    const groups=[
+      ['Gestion commerciale','shopping-cart',['stock','achat','vente','produits','retours']],
+      ['Gestion des commandes','clipboard-list',['commande','specialPending']],
+      ['Finances & Comptabilité','chart',['finances','charges','dailyV20','notesV22','categoriesV21']],
+      ['Ressources humaines','users',['salaires','accountManagementV12']],
+      ['Documents & Historique','folder',['documents','historique']],
+      ['Administration','settings',['donnees']]
+    ];
+    const paths={'shopping-cart':'M3 3h2l2 12h12l2-8H6 M9 20h.01 M18 20h.01','clipboard-list':'M8 4H5v17h14V4h-3 M8 3h8v5H8z M8 12h8 M8 16h8','chart':'M4 3v17h17 M7 15l5-5 4 3 5-7','users':'M16 21v-3a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v3 M9.5 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 3a4 4 0 0 1 0 8 M21 21v-3a4 4 0 0 0-3-4','folder':'M3 6h7l2 2h9v12H3z','settings':'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M6 6l2 2 M16 16l2 2 M18 6l-2 2 M8 16l-2 2 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10','dashboard':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','item':'M4 5h16v14H4z M8 9h8 M8 13h5'};
+    function glyph(key){const el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('viewBox','0 0 24 24');el.setAttribute('aria-hidden','true');el.setAttribute('fill','none');el.setAttribute('stroke','currentColor');el.setAttribute('stroke-width','1.7');el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');const path=document.createElementNS(el.namespaceURI,'path');path.setAttribute('d',paths[key]||paths.item);el.append(path);return el;}
+    function makeItem(src){const id=src.dataset.tab;const item=document.createElement('button');item.type='button';item.className='v23-menu-item';item.dataset.tab=id;const label=document.createElement('span');label.className='lbl';label.textContent=titleFor(id);item.append(glyph(id==='dashboardV23'?'dashboard':'item'),label);item.onclick=()=>window.tab(id);return item;}
+    const dashboard=srcButtons.find(b=>b.dataset.tab==='dashboardV23');if(dashboard)sidebar.append(makeItem(dashboard));
+    const seen=new Set(['dashboardV23']);
+    function addGroup(name,key,buttons){if(!buttons.length)return;const group=document.createElement('div');group.className='v23-menu-group collapsed';const head=document.createElement('button');head.type='button';head.className='v233-group-head';head.setAttribute('aria-expanded','false');const label=document.createElement('span');label.textContent=name;const count=document.createElement('small');count.className='v233-count';const chevron=document.createElement('span');chevron.className='v233-chevron';chevron.textContent='›';const words=document.createElement('span');words.className='v233-words';words.append(label,count);head.append(glyph(key),words,chevron);const items=document.createElement('div');items.className='v23-group-items';for(const src of buttons){seen.add(src.dataset.tab);items.append(makeItem(src));}head.onclick=()=>{const open=group.classList.contains('collapsed');sidebar.querySelectorAll('.v23-menu-group').forEach(g=>{g.classList.add('collapsed');g.querySelector('.v233-group-head').setAttribute('aria-expanded','false');});if(open){group.classList.remove('collapsed');head.setAttribute('aria-expanded','true');}};group.append(head,items);sidebar.append(group);}
+    for(const [name,key,ids] of groups)addGroup(name,key,ids.map(id=>srcButtons.find(b=>b.dataset.tab===id)).filter(Boolean));
+    for(const src of srcButtons.filter(b=>!seen.has(b.dataset.tab)))sidebar.append(makeItem(src));
     const stock=$('stock');
     if(stock && !$('v23StockDashboard')){
       const dash=document.createElement('div'); dash.id='v23StockDashboard';
@@ -2581,7 +2606,7 @@ button.red{background:#c83f3b;color:#fff}
     });
     if($('v23CurrentTitle')) $('v23CurrentTitle').textContent = titleFor(tab) || 'Tableau de bord';
     if($('v23CurrentHint')) $('v23CurrentHint').textContent = tab==='dashboardV23' ? 'Vue synthétique du magasin et du stock' : 'Section active : '+(titleFor(tab)||tab);
-    document.querySelectorAll('.v23-kpi.k3,.v23-kpi.k4,.v23-chart,.v23-quick-btn,.v23-menu-group').forEach(el=>{if(el.classList.contains('v23-menu-group')){el.classList.toggle('hidden',!Array.from(el.querySelectorAll('.v23-menu-item')).some(x=>!x.classList.contains('hidden')));}else el.classList.toggle('hidden',!admin);}); if($('v23RecentMoves')) $('v23RecentMoves').closest('.v23-panel').classList.toggle('hidden',!admin);
+    document.querySelectorAll('.v23-kpi.k3,.v23-kpi.k4,.v23-chart,.v23-quick-btn,.v23-menu-group').forEach(el=>{if(el.classList.contains('v23-menu-group')){const count=Array.from(el.querySelectorAll('.v23-menu-item')).filter(x=>!x.classList.contains('hidden')).length;el.classList.toggle('hidden',!count);el.querySelector('.v233-count').textContent=count+' fonction'+(count===1?'':'s');}else el.classList.toggle('hidden',!admin);}); if($('v23RecentMoves')) $('v23RecentMoves').closest('.v23-panel').classList.toggle('hidden',!admin);
     if($('v23StockValue')) { $('v23StockValue').textContent=admin?$('sValue').textContent:'—';$('v23StockValue').parentElement.classList.toggle('hidden',!admin); }
     if($('v23Products')) $('v23Products').textContent = $('sProducts')?.textContent || '0';
     if($('v23Pieces')) $('v23Pieces').textContent = $('sPieces')?.textContent || '0';
@@ -2596,7 +2621,7 @@ button.red{background:#c83f3b;color:#fff}
   const observe = ()=> setTimeout(syncEnhancedUI, 0);
   document.addEventListener('DOMContentLoaded', observe);
   window.addEventListener('load', observe);
-  const oldTab=window.tab; if(typeof oldTab==='function'){ window.tab=function(){ const id=arguments[0];buildShell();if(!currentUser||!$(id)||(!admin&&$(id).classList.contains('adminOnly')))return; const r=oldTab.apply(this,arguments); syncEnhancedUI(); window.scrollTo(0,0);$('v23Main').scrollTop=0;return r; }; }
+  const oldTab=window.tab; if(typeof oldTab==='function'){ window.tab=function(){ const id=arguments[0];buildShell();if(!currentUser||!$(id)||(!admin&&$(id).classList.contains('adminOnly')))return; const r=oldTab.apply(this,arguments); syncEnhancedUI(); $('v23Shell').classList.remove('v232-menu-open');$('v232MenuToggle').setAttribute('aria-expanded','false'); window.scrollTo({top:0,left:0,behavior:'instant'});$('v23Main').scrollTop=0;return r; }; }
   const oldRefresh=window.refresh; if(typeof oldRefresh==='function'){ window.refresh=async function(){ const r=await oldRefresh.apply(this,arguments); setTimeout(syncEnhancedUI,0); return r; }; }
   const oldRender=window.render; if(typeof oldRender==='function'){ window.render=function(){ const r=oldRender.apply(this,arguments); setTimeout(syncEnhancedUI,0); return r; }; }
   const oldLogout=window.logout; if(typeof oldLogout==='function'){ window.logout=function(){ const r=oldLogout.apply(this,arguments); setTimeout(syncEnhancedUI,0); return r; }; }
@@ -2606,5 +2631,35 @@ button.red{background:#c83f3b;color:#fff}
 
 <style>
 #app{padding:12px}#v23Shell{grid-template-columns:245px minmax(0,1fr);gap:14px;align-items:start}#v23Sidebar{position:sticky;top:12px;height:calc(100dvh - 24px);padding:12px 9px;border-radius:15px;overflow:auto}#v23Sidebar .v23-menu-item{font-size:13px;margin:1px 0;padding:5px 7px;gap:7px;justify-content:flex-start;min-height:34px}#v23Sidebar .lbl{white-space:normal;overflow:visible;text-overflow:clip}#v23Sidebar .mini{width:25px;height:25px;font-size:14px}#v23Sidebar .v23-brand{padding:5px 5px 10px;margin-bottom:8px}#v23Sidebar .v23-brand h1{font-size:19px}#v23Sidebar .v23-user{padding:8px;margin-bottom:8px;gap:7px}#v23Sidebar .v23-avatar{width:28px;height:28px;font-size:14px}#v23Sidebar .v23-user-name{font-size:13px}#v23Sidebar .v23-user-role{font-size:11px}#v23Topbar{position:sticky;top:0;z-index:5;flex-wrap:wrap}#v23StockDashboard{display:flex;flex-direction:column}#v23StockDashboard .v23-split{display:block}#v23StockDashboard .v23-chart{box-shadow:none}#v23StockDashboard .v23-kpis{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}#v23Pages{min-width:0}#v23Main{min-width:0}#v23Pages .page{overflow-wrap:anywhere}#stock>.card:first-of-type{display:none}#scanPanel{position:fixed;z-index:30;right:12px;top:12px;width:min(420px,90vw);max-height:95vh;overflow:auto} @media(max-width:760px){#app{padding:5px}#v23Shell{grid-template-columns:132px minmax(0,1fr);gap:6px}#v23Sidebar{top:5px;height:calc(100dvh - 10px);padding:5px;border-radius:10px}#v23Sidebar .v23-brand h1{font-size:14px}#v23Sidebar .v23-menu-item{font-size:11px;padding:4px 3px;gap:4px;min-height:29px}#v23Sidebar .mini{width:18px;height:18px;font-size:11px}#v23Sidebar .v23-user-name{font-size:11px}#v23Sidebar .v23-avatar{display:none}#v23Topbar{padding:8px;border-radius:12px;gap:5px} .v23-titlebox h2{font-size:18px}.v23-titlebox p{font-size:11px}.v23-tools{gap:4px}.v23-btn{padding:7px;font-size:11px}#app .card,.v23-panel{padding:9px;border-radius:12px}#v23StockDashboard .v23-kpis{grid-template-columns:1fr}.v23-kpi{padding:10px}.v23-kpi .value{font-size:18px}.v23-kpi .icon{width:28px;height:28px;font-size:14px}.v23-chart-title,.v23-list-title{font-size:16px}.v23-chart-svg{height:150px}#v23Pages input,#v23Pages select{min-width:0;max-width:100%}#v23Pages .row{flex-wrap:wrap}}@media print{#v23Sidebar,#v23Topbar{display:none!important}#v23Shell{display:block}}
+</style><style id="v232-drawer-style">
+#v23Shell{display:block;min-height:calc(100dvh - 24px)}
+#v23Sidebar{display:none;position:fixed;inset:0 auto 0 0;width:min(320px,88vw);height:100dvh;max-height:100dvh;z-index:52;border-radius:0 18px 18px 0;padding:14px;overflow-y:auto;overscroll-behavior:contain;box-shadow:12px 0 40px #082d573d}
+#v23Shell.v232-menu-open #v23Sidebar{display:block}
+#v232Backdrop{display:none;position:fixed;inset:0;z-index:51;background:#071d3866;border-radius:0;width:100%;height:100%;padding:0}
+#v23Shell.v232-menu-open #v232Backdrop{display:block}
+#v232MenuToggle{background:#123d68;color:white;border-radius:11px;padding:12px 14px;flex:0 0 auto;min-height:44px;font-size:15px}
+#v232CloseMenu{width:100%;background:#ffffff18;color:white;text-align:left;margin-bottom:10px;min-height:44px}
+#v23Topbar{position:sticky;top:0;z-index:20;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap}
+#v23Topbar .v23-titlebox{flex:1;min-width:0}#v23Topbar .v23-tools{margin-left:auto}
+#v23Main{width:100%}#v23Pages{width:100%}#v23Sidebar .v23-menu-item{font-size:15px;padding:9px;min-height:44px}#v23Sidebar .mini{width:28px;height:28px;font-size:15px}#v23Sidebar .v23-brand h1{font-size:21px}#v23Sidebar .v23-user-name{font-size:15px}
+@media(max-width:760px){#app{padding:8px}#v23Topbar .v23-tools{width:100%;justify-content:flex-end}#v23StockDashboard .v23-kpis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#v23Topbar .v23-titlebox h2{font-size:20px}}
+@media print{#v232Backdrop,#v232MenuToggle,#v232CloseMenu,#v23Shell #v23Sidebar{display:none!important}}
+</style>
+<style id="v233-style">
+#v23Sidebar{width:min(365px,92vw);padding:18px 14px;background:linear-gradient(165deg,#092744,#11385f);}
+#v23Sidebar .v23-menu-group{margin:9px 0;border-radius:14px;background:#ffffff08;border:1px solid #ffffff18;}
+#v23Sidebar .v233-group-head{display:flex;align-items:center;gap:11px;width:100%;padding:13px 10px;background:#ffffff08;color:white;text-align:left;min-height:58px;border-radius:13px;font-size:14px;}
+#v23Sidebar svg{width:23px;height:23px;flex:none;color:#c4d8ee;}
+#v23Sidebar .v233-words{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0;}
+#v23Sidebar .v233-count{font-size:11px;color:#b3c8e0;font-weight:400;}
+#v23Sidebar .v233-chevron{font-size:24px;line-height:1;transition:transform .15s;}
+#v23Sidebar .v233-group-head[aria-expanded=true] .v233-chevron{transform:rotate(90deg);}
+#v23Sidebar .v23-group-items{padding:5px 8px 8px;}
+#v23Sidebar .v23-menu-item{display:flex;align-items:center;text-align:left;gap:10px;padding:10px 12px;font-size:14px;min-height:44px;}
+#v23Sidebar .v23-menu-item svg{width:19px;height:19px;}
+#v23Sidebar .v23-menu-item.active svg{color:#143456;}
+#v23Sidebar .v23-menu-item[data-tab=dashboardV23]{margin:12px 0;background:#dfbb70;color:#102e50;}
+#v23Sidebar .v23-menu-item[data-tab=dashboardV23] svg{color:#102e50;}
+#v23Sidebar .v23-menu-group.collapsed .v23-group-items{display:none;}
 </style></body></html>
   
