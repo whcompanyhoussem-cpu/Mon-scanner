@@ -2,11 +2,11 @@
 <html lang="fr"><head><link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon Scanner">
-<meta name="application-version" content="2026-12-06-v23.4-test">
+<meta name="application-version" content="25.1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro V25.0 — Édition professionnelle</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro V25.1 — Édition professionnelle</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#183047;font:15px Arial,sans-serif}header{background:#123d68;color:#fff;padding:17px;text-align:center}h1{margin:0;font-size:24px}header p{margin:7px 0 0}main{max-width:760px;margin:auto;padding:12px}.card{background:white;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #0001}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}button{border:0;border-radius:9px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer}nav button{background:white;color:#123d68}nav button.active,.blue{background:#123d68;color:white}.green{background:#15804e;color:white}.gray{background:#e8edf2;color:#223a51}.red{background:#bd3939;color:white}.full{width:100%;margin-top:10px}.hidden{display:none!important}h2{font-size:19px;margin:0 0 12px}label{display:block;font-weight:bold;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #ccd6df;border-radius:9px;font-size:16px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.product{border:1px solid #dbe4ed;border-radius:10px;padding:12px;margin:9px 0}.small{font-size:13px;color:#617285;margin-top:6px}.price{color:#087044;font-weight:bold}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#eaf2fa;padding:12px;border-radius:10px}.stat b{display:block;font-size:20px;margin-top:6px}.notice{background:#fff4d8;padding:10px;border-radius:8px;font-size:13px;line-height:1.5}.error{background:#ffe4e4;color:#8a1c1c;padding:10px;border-radius:8px;white-space:pre-wrap}.ok{background:#e3f5eb;color:#08633b;padding:10px;border-radius:8px}#reader{width:100%}button:disabled{opacity:.55} .flex{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
- .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V25.0 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
+ .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V25.1 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
 <div id="message" class="hidden" role="status"></div>
 <section id="loginPage" class="card"><h2>🔐 Connexion</h2><p class="small">Connectez-vous avec l'adresse du compte Supabase et son mot de passe.</p><label>Adresse e-mail du compte</label><input id="email" type="email" autocomplete="username" placeholder="adresse@gmail.com"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password"><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:15px"><input id="rememberV13" type="checkbox" style="width:auto" checked> Se souvenir de moi</label><button class="green full" id="loginBtn" onclick="login()">Se connecter</button><p class="notice">Les comptes vendeuse utilisent pour le moment leur adresse Gmail avec +vendeuse1, +vendeuse2, etc. La connexion par simple nom d'utilisateur sera ajoutée après configuration.</p></section>
 <div id="app" class="hidden"><div class="card flex"><div><b id="who"></b><div class="small" id="role"></div></div><div><button class="gray" onclick="refresh()">🔄 Actualiser</button> <button class="red" onclick="logout()">Déconnexion</button></div></div>
@@ -1816,11 +1816,30 @@ function shareDocument(){
 }
 // For plain GitHub Pages, request a fresh document on each online navigation.
 // A previously registered service worker may still control the installed app.
+// Online application: use network-first navigation and check release on resume.
 if('serviceWorker' in navigator){
- navigator.serviceWorker.getRegistrations().then(regs=>{
-  regs.forEach(r=>r.update().catch(()=>{}));
- }).catch(()=>{});
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 }
+(function(){
+ const current=document.querySelector('meta[name=application-version]').content;
+ let checking=false,last=0;
+ async function checkRelease(){
+  if(checking||document.hidden||Date.now()-last<15000)return;
+  checking=true;last=Date.now();
+  try{
+   const url=new URL('./index.html',location.href);url.searchParams.set('_release_check',Date.now());
+   const r=await fetch(url,{cache:'no-store'});if(!r.ok)return;
+   const html=new DOMParser().parseFromString(await r.text(),'text/html');
+   const version=html.querySelector('meta[name=application-version]')?.content;
+   if(!version||version===current||document.getElementById('mspUpdateNotice'))return;
+   const banner=document.createElement('div');banner.id='mspUpdateNotice';banner.style.cssText='position:fixed;bottom:12px;left:12px;right:12px;z-index:2147483000;background:#102e50;color:white;padding:12px;border-radius:12px;box-shadow:0 4px 16px #0004;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+   const text=document.createElement('span');text.textContent='Nouvelle version disponible. Terminez et enregistrez votre travail avant la mise à jour.';text.style.flex='1';
+   const btn=document.createElement('button');btn.textContent='Mettre à jour';btn.onclick=()=>{const u=new URL('./',location.href);u.searchParams.set('_update',Date.now());location.replace(u.href);};
+   banner.append(text,btn);document.body.append(banner);
+  }catch(e){}finally{checking=false;}
+ }
+ window.addEventListener('pageshow',checkRelease);window.addEventListener('online',checkRelease);document.addEventListener('visibilitychange',checkRelease);setInterval(checkRelease,60000);checkRelease();
+})();
 
 
 // V10 — Automatic current selling prices for employees. No averaging of selling prices.
@@ -2518,7 +2537,7 @@ button.red{background:#c83f3b;color:#fff}
     const topbar=document.createElement('div'); topbar.id='v23Topbar';
     const pageWrap=document.createElement('div'); pageWrap.id='v23Pages';
     topbar.innerHTML=''
-      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V25.0</p></div>'
+      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V25.1</p></div>'
       +'<div class="v23-tools">'
       +'<label class="v23-search"><span>⌕</span><input id="v23GlobalSearch" type="search" placeholder="Rechercher dans le menu ou filtrer le stock…"></label>'
       +'<button class="v23-btn gray" type="button" onclick="refresh()">Actualiser</button>'
@@ -2541,7 +2560,7 @@ button.red{background:#c83f3b;color:#fff}
     pages.forEach(p=>pageWrap.appendChild(p));
 
     const brand=document.createElement('div'); brand.className='v23-brand';
-    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V25.0 — interface premium</p>';
+    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V25.1 — interface premium</p>';
     const user=document.createElement('div'); user.className='v23-user'; user.id='v23UserCard';
     user.innerHTML='<div class="v23-avatar">👤</div><div><div class="v23-user-name" id="v23UserName">Utilisateur</div><div class="v23-user-role" id="v23UserRole">Connexion requise</div></div>';
     sidebar.append(brand,user);
@@ -2713,7 +2732,7 @@ button.red{background:#c83f3b;color:#fff}
 #v23Sidebar .v23-menu-item[data-tab=dashboardV23] svg{color:#102e50;}
 #v23Sidebar .v23-menu-group.collapsed .v23-group-items{display:none;}
 </style><script>
-/* V25.0 — saisie française et aperçu sécurisé des achats décimaux.
+/* V25.1 — saisie française et aperçu sécurisé des achats décimaux.
    Pas de changement implicite des unités ou des données existantes. */
 (function(){
  const nativeValue=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
