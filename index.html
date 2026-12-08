@@ -2,9 +2,9 @@
 <html lang="fr"><head><link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon Scanner">
-<meta name="application-version" content="25.5">
+<meta name="application-version" content="25.6">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro V25.5 — Édition professionnelle</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro V25.6 — Édition professionnelle</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script>
 (function(){
  let loading=null;
  const load=(url,check)=>new Promise((resolve,reject)=>{const el=document.createElement('script');let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);el.onload=el.onerror=null;if(!ok)el.remove();ok?resolve():reject(new Error(url));};const timer=setTimeout(()=>finish(false),7000);el.onload=()=>finish(!!check());el.onerror=()=>finish(false);el.src=url;document.head.appendChild(el);});
@@ -14,7 +14,7 @@
 })();
 </script><style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#183047;font:15px Arial,sans-serif}header{background:#123d68;color:#fff;padding:17px;text-align:center}h1{margin:0;font-size:24px}header p{margin:7px 0 0}main{max-width:760px;margin:auto;padding:12px}.card{background:white;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #0001}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}button{border:0;border-radius:9px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer}nav button{background:white;color:#123d68}nav button.active,.blue{background:#123d68;color:white}.green{background:#15804e;color:white}.gray{background:#e8edf2;color:#223a51}.red{background:#bd3939;color:white}.full{width:100%;margin-top:10px}.hidden{display:none!important}h2{font-size:19px;margin:0 0 12px}label{display:block;font-weight:bold;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #ccd6df;border-radius:9px;font-size:16px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.product{border:1px solid #dbe4ed;border-radius:10px;padding:12px;margin:9px 0}.small{font-size:13px;color:#617285;margin-top:6px}.price{color:#087044;font-weight:bold}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#eaf2fa;padding:12px;border-radius:10px}.stat b{display:block;font-size:20px;margin-top:6px}.notice{background:#fff4d8;padding:10px;border-radius:8px;font-size:13px;line-height:1.5}.error{background:#ffe4e4;color:#8a1c1c;padding:10px;border-radius:8px;white-space:pre-wrap}.ok{background:#e3f5eb;color:#08633b;padding:10px;border-radius:8px}#reader{width:100%}button:disabled{opacity:.55} .flex{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
- .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V25.5 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
+ .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V25.6 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
 <div id="message" class="hidden" role="status"></div>
 <section id="loginPage" class="card"><h2>🔐 Connexion</h2><p class="small">Connectez-vous avec l'adresse du compte Supabase et son mot de passe.</p><label>Adresse e-mail du compte</label><input id="email" type="email" autocomplete="username" placeholder="adresse@gmail.com"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password"><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:15px"><input id="rememberV13" type="checkbox" style="width:auto" checked> Se souvenir de moi</label><button class="green full" id="loginBtn" onclick="login()">Se connecter</button><p class="notice">Les comptes vendeuse utilisent pour le moment leur adresse Gmail avec +vendeuse1, +vendeuse2, etc. La connexion par simple nom d'utilisateur sera ajoutée après configuration.</p></section>
 <div id="app" class="hidden"><div class="card flex"><div><b id="who"></b><div class="small" id="role"></div></div><div><button class="gray" onclick="actualiserApplicationV255(this)">🔄 Actualiser</button> <button class="red" onclick="logout()">Déconnexion</button></div></div>
@@ -1822,7 +1822,7 @@ function shareDocument(){
  try{const d=docDetails();whatsappText(d.type+' '+d.number,['Client : '+d.client,...(d.phone?['Téléphone : '+d.phone]:[]),'Produit : '+d.item,'Quantité : '+d.qty,'Prix unitaire : '+money(d.price),'Total TTC : '+money(d.ttc),...(d.type==='Bon de livraison'?['Chauffeur : '+d.driver,'CIN : '+d.cin,'Véhicule : '+d.vehicle,'Livraison : '+d.deliveryDate]:[]),'Brouillon à vérifier']);}
  catch(e){msg(errorText(e),true)}
 }
-// V25.5 — explicit release verification, no forced reload while editing.
+// V25.6 — explicit release verification, no forced reload while editing.
 (function(){
  const current=document.querySelector('meta[name=application-version]').content;
  const base=new URL('./',location.href); let checking=false,last=0,available=null,registration=null;
@@ -2147,7 +2147,25 @@ window.addEventListener('focus',()=>{if(!admin)void refreshLiveSellingPrices();}
 </script>
   <script src="./employee_module.js"></script>
 
-<script src="./pointage_webpush.js"></script>
+<style>[data-msp-no-pointage]{display:none!important}</style>
+<script>
+(function(){
+ const isPointage=t=>/^(?:[^\p{L}\p{N}]*)(?:mon pointage|pointages?)(?:\s|$)/iu.test(String(t||'').trim());
+ const isTab=b=>/pointage|attendance/i.test(b.dataset.tab||'')||isPointage(b.textContent);
+ window.mspPointageTab256=id=>/pointage|attendance/i.test(String(id))||Array.from(document.querySelectorAll('#nav button[data-tab]')).some(b=>b.dataset.tab===id&&isTab(b));
+ const oldMsg=window.msg;window.msg=function(t){if(/^\s*pointage\s*:/i.test(String(t)))return;return oldMsg.apply(this,arguments);};
+ const oldTab=window.tab;window.tab=function(id){return oldTab.call(this,window.mspPointageTab256(id)?'stock':id);};
+ function hide(){
+  for(const b of document.querySelectorAll('#nav button[data-tab],#v23Sidebar button[data-tab]'))if(isTab(b))b.setAttribute('data-msp-no-pointage','');
+  for(const p of document.querySelectorAll('.page'))if(window.mspPointageTab256(p.id))p.setAttribute('data-msp-no-pointage','');
+  for(const h of document.querySelectorAll('.page h2,.page h3'))if(isPointage(h.textContent)||/historique des pointages/i.test(h.textContent)){const c=h.closest('.card');if(c)c.setAttribute('data-msp-no-pointage','');}
+  for(const n of document.querySelectorAll('.page .notice'))if(/associez l.uuid du compte pour permettre le pointage/i.test(n.textContent))n.textContent='Associez le compte existant à la fiche employé si nécessaire.';
+  const m=document.getElementById('message');if(m&&/^\s*pointage\s*:/i.test(m.textContent)&&!m.classList.contains('hidden'))m.className='hidden';
+ }
+ hide();new MutationObserver(hide).observe(document.getElementById('app'),{childList:true,subtree:true,characterData:true});
+ document.addEventListener('DOMContentLoaded',hide);
+})();
+</script>
 
 <script>
 // V10 — consultation des commandes sur demande, sans modification comptable.
@@ -2564,7 +2582,7 @@ button.red{background:#c83f3b;color:#fff}
     const topbar=document.createElement('div'); topbar.id='v23Topbar';
     const pageWrap=document.createElement('div'); pageWrap.id='v23Pages';
     topbar.innerHTML=''
-      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V25.5</p></div>'
+      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V25.6</p></div>'
       +'<div class="v23-tools">'
       +'<label class="v23-search"><span>⌕</span><input id="v23GlobalSearch" type="search" placeholder="Rechercher dans le menu ou filtrer le stock…"></label>'
       +'<button class="v23-btn gray" type="button" onclick="actualiserApplicationV255(this)">Actualiser</button>'
@@ -2587,13 +2605,13 @@ button.red{background:#c83f3b;color:#fff}
     pages.forEach(p=>pageWrap.appendChild(p));
 
     const brand=document.createElement('div'); brand.className='v23-brand';
-    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V25.5 — interface premium</p>';
+    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V25.6 — interface premium</p>';
     const user=document.createElement('div'); user.className='v23-user'; user.id='v23UserCard';
     user.innerHTML='<div class="v23-avatar">👤</div><div><div class="v23-user-name" id="v23UserName">Utilisateur</div><div class="v23-user-role" id="v23UserRole">Connexion requise</div></div>';
     sidebar.append(brand,user);
 
     const db=document.createElement('button');db.dataset.tab='dashboardV23';db.textContent='Tableau de bord';db.onclick=()=>window.tab('dashboardV23');$('nav').prepend(db);
-    const srcButtons=[...document.querySelectorAll('#nav button')];
+    const srcButtons=[...document.querySelectorAll('#nav button')].filter(b=>!window.mspPointageTab256(b.dataset.tab));
     const order=['dashboardV23','stock','achat','vente','produits','commande','specialPending','retours','finances','charges','dailyV20','notesV22','categoriesV21','salaires','accountManagementV12','historique','documents','donnees'];
     srcButtons.sort((a,b)=>(order.indexOf(a.dataset.tab)<0?999:order.indexOf(a.dataset.tab))-(order.indexOf(b.dataset.tab)<0?999:order.indexOf(b.dataset.tab)));
     const groups=[
@@ -2759,7 +2777,7 @@ button.red{background:#c83f3b;color:#fff}
 #v23Sidebar .v23-menu-item[data-tab=dashboardV23] svg{color:#102e50;}
 #v23Sidebar .v23-menu-group.collapsed .v23-group-items{display:none;}
 </style><script>
-/* V25.5 — saisie française et aperçu sécurisé des achats décimaux.
+/* V25.6 — saisie française et aperçu sécurisé des achats décimaux.
    Pas de changement implicite des unités ou des données existantes. */
 (function(){
  const nativeValue=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
@@ -2986,5 +3004,6 @@ function save(){try{localStorage.setItem(key,JSON.stringify({...window.printPref
 g('Save').onclick=save;g('Search').onclick=()=>{if(!admin||!currentUser)return;if(!g('Enabled').checked){g('Status').textContent='Activez le service d’impression.';return;}g('Mode').value='system';if(!save())return;g('Status').textContent='Sur mobile : préparez le PDF, puis Partager / Imprimer et Imprimer dans le menu du système.';showPrintV14('Connexion imprimante','<h1>ABDELLI BUSINESS</h1><p>Configuration de l’impression</p>','','',true);};const old=window.tab;window.tab=function(t){if(t==='print247'&&!admin)return;const r=old.apply(this,arguments);if(t==='print247')load();return r;};load();
 })();
 </script>
+<script>(function(){const old=window.tab;window.tab=function(id){return old.call(this,window.mspPointageTab256(id)?'stock':id);};})();</script>
 </body></html>
   
