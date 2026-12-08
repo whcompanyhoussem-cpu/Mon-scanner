@@ -2,9 +2,9 @@
 <html lang="fr"><head><link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon Scanner">
-<meta name="application-version" content="26.4">
+<meta name="application-version" content="26.6">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro V26.4 — Édition professionnelle</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro V26.6 — Édition professionnelle</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script>
 (function(){
  let loading=null;
  const load=(url,check)=>new Promise((resolve,reject)=>{const el=document.createElement('script');let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);el.onload=el.onerror=null;if(!ok)el.remove();ok?resolve():reject(new Error(url));};const timer=setTimeout(()=>finish(false),7000);el.onload=()=>finish(!!check());el.onerror=()=>finish(false);el.src=url;document.head.appendChild(el);});
@@ -14,7 +14,7 @@
 })();
 </script><style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#183047;font:15px Arial,sans-serif}header{background:#123d68;color:#fff;padding:17px;text-align:center}h1{margin:0;font-size:24px}header p{margin:7px 0 0}main{max-width:760px;margin:auto;padding:12px}.card{background:white;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #0001}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}button{border:0;border-radius:9px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer}nav button{background:white;color:#123d68}nav button.active,.blue{background:#123d68;color:white}.green{background:#15804e;color:white}.gray{background:#e8edf2;color:#223a51}.red{background:#bd3939;color:white}.full{width:100%;margin-top:10px}.hidden{display:none!important}h2{font-size:19px;margin:0 0 12px}label{display:block;font-weight:bold;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #ccd6df;border-radius:9px;font-size:16px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.product{border:1px solid #dbe4ed;border-radius:10px;padding:12px;margin:9px 0}.small{font-size:13px;color:#617285;margin-top:6px}.price{color:#087044;font-weight:bold}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#eaf2fa;padding:12px;border-radius:10px}.stat b{display:block;font-size:20px;margin-top:6px}.notice{background:#fff4d8;padding:10px;border-radius:8px;font-size:13px;line-height:1.5}.error{background:#ffe4e4;color:#8a1c1c;padding:10px;border-radius:8px;white-space:pre-wrap}.ok{background:#e3f5eb;color:#08633b;padding:10px;border-radius:8px}#reader{width:100%}button:disabled{opacity:.55} .flex{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
- .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V26.4 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
+ .actionBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actionBar button{flex:1 1 125px;font-size:12px;padding:10px}.actionBar .red{background:#b92f36;color:#fff}.statusnote{font-size:12px;color:#6c5960;margin-top:6px}@media print{nav,.actionBar,button{display:none!important}} </style></head><body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V26.6 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
 <div id="message" class="hidden" role="status"></div>
 <section id="loginPage" class="card"><h2>🔐 Connexion</h2><p class="small">Connectez-vous avec l'adresse du compte Supabase et son mot de passe.</p><label>Adresse e-mail du compte</label><input id="email" type="email" autocomplete="username" placeholder="adresse@gmail.com"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password"><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:15px"><input id="rememberV13" type="checkbox" style="width:auto" checked> Se souvenir de moi</label><button class="green full" id="loginBtn" onclick="login()">Se connecter</button><p class="notice">Les comptes vendeuse utilisent pour le moment leur adresse Gmail avec +vendeuse1, +vendeuse2, etc. La connexion par simple nom d'utilisateur sera ajoutée après configuration.</p></section>
 <div id="app" class="hidden"><div class="card flex"><div><b id="who"></b><div class="small" id="role"></div></div><div><button class="gray" onclick="actualiserApplicationV255(this)">🔄 Actualiser</button> <button class="red" onclick="logout()">Déconnexion</button></div></div>
@@ -1822,7 +1822,7 @@ function shareDocument(){
  try{const d=docDetails();whatsappText(d.type+' '+d.number,['Client : '+d.client,...(d.phone?['Téléphone : '+d.phone]:[]),'Produit : '+d.item,'Quantité : '+d.qty,'Prix unitaire : '+money(d.price),'Total TTC : '+money(d.ttc),...(d.type==='Bon de livraison'?['Chauffeur : '+d.driver,'CIN : '+d.cin,'Véhicule : '+d.vehicle,'Livraison : '+d.deliveryDate]:[]),'Brouillon à vérifier']);}
  catch(e){msg(errorText(e),true)}
 }
-// V26.4 — explicit release verification, no forced reload while editing.
+// V26.6 — explicit release verification, no forced reload while editing.
 (function(){
  const current=document.querySelector('meta[name=application-version]').content;
  const base=new URL('./',location.href); let checking=false,last=0,available=null,registration=null;
@@ -2157,7 +2157,7 @@ window.addEventListener('focus',()=>{if(!admin)void refreshLiveSellingPrices();}
  window.tab=function(id){const r=oldTab.apply(this,arguments);if(id==='finances')void calculate();return r;};
 })();
 </script>
-  <script src="./employee_module.js?v=264"></script>
+  <script src="./employee_module.js?v=266"></script>
 <script>
 (function(){
  const E=id=>document.getElementById(id), today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Tunis',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -2590,6 +2590,34 @@ button.red{background:#c83f3b;color:#fff}
   #stock .stats{grid-template-columns:1fr}
 }
 </style>
+<script>
+(function(){
+const E=id=>document.getElementById(id), today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Tunis',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()), fmt=d=>d?d.split('-').reverse().join('/'):'—', esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const page=document.createElement('section');page.id='bcf265';page.className='page hidden';page.innerHTML=`<div class="card"><h2>Bons de commande fournisseurs</h2><p class="small">Demandes indépendantes — aucun mouvement de stock ni écriture financière.</p><div class="row"><button id="bcfNew265" class="blue">Nouveau bon de commande fournisseur</button><button id="bcfHistory265" class="gray">Mes bons de commande</button><button id="bcfReload265" class="gray">Actualiser</button></div><p id="bcfStatus265" role="status"></p></div><div id="bcfForm265" class="card hidden"></div><div class="card" id="bcfList265"><h3 id="bcfHeading265">Mes bons de commande</h3><label>Filtrer</label><select id="bcfFilter265"><option value="">Tous les bons</option><option value="pending">À confirmer</option><option value="confirmed">À transmettre</option><option value="sent">En attente de livraison</option><option value="delivered">Livrés</option><option value="cancelled">Annulés</option></select><div id="bcfRows265"></div></div>`;E('app').append(page);
+const nav=document.createElement('button');nav.dataset.tab='bcf265';nav.textContent='Bons de commande fournisseurs';nav.onclick=()=>window.tab('bcf265');E('nav').append(nav);
+let rows=[],seq=0,busy=false,owner=null,editing=null;
+const rpc=async(name,args={})=>{const r=await sb.rpc(name,args);if(r.error)throw r.error;return r.data};
+const status=t=>{E('bcfStatus265').textContent=t;const f=E('bcfFormStatus265');if(f)f.textContent=t;};const names={pending:'À confirmer',confirmed:'Confirmé — à transmettre',sent:'Transmis',delivered:'Livré',cancelled:'Annulé'};
+function dash(){const p=E('dashboardV23');if(!p)return;let b=E('bcfDash265');if(!b){b=document.createElement('div');b.id='bcfDash265';b.className='card';p.prepend(b);}b.classList.toggle('hidden',!currentUser);if(!currentUser){b.replaceChildren();return;}if(!admin){b.innerHTML='<h3>Bons de commande fournisseurs</h3><button class="blue full">Nouveau bon de commande fournisseur</button>';b.querySelector('button').onclick=()=>window.tab('bcf265');return;}b.innerHTML=`<h3>Bons de commande fournisseurs</h3><p id="bcfDashCount265">${owner===currentUser.id?rows.filter(x=>x.status==='pending').length+' à confirmer':'Chargement…'}</p><button class="blue full">Consulter les demandes</button>`;b.querySelector('button').onclick=()=>{E('bcfFilter265').value='pending';window.tab('bcf265')};}
+async function load(){if(!currentUser)return;const uid=currentUser.id,t=++seq;if(owner!==uid){rows=[];close();owner=uid;}dash();E('bcfRows265').replaceChildren();status('Chargement…');try{const data=await rpc('bcf_list_v265');if(t!==seq||currentUser?.id!==uid)return;rows=data||[];owner=uid;status('');render();dash();}catch(e){if(t===seq&&currentUser?.id===uid){rows=[];status('Impossible de charger : '+errorText(e));const c=E('bcfDashCount265');if(c)c.textContent='Demandes indisponibles — actualiser';}}}
+function close(){E("bcfList265").classList.remove("hidden");editing=null;E('bcfForm265').classList.add('hidden');E('bcfForm265').replaceChildren();}
+function form(o=null){if(!currentUser||o&&!admin)return;editing=o;E("bcfList265").classList.add("hidden");const f=E('bcfForm265');f.classList.remove('hidden');f.innerHTML=`<h3>${o?'Confirmation du bon BCF-'+o.id:'Nouveau bon de commande fournisseur'}</h3><p class="small">${esc(profile?.full_name||'')}</p><label>Fournisseur (facultatif)</label><input id="bcfSupplier265" maxlength="200" value="${esc(o?.supplier==='À préciser'?'':o?.supplier||'')}" placeholder="Facultatif — choix dans WhatsApp"><div id="bcfLines265"></div><button class="gray full" id="bcfAdd265">+ Ajouter un article</button>${o?`<p>Date demandée par le salarié : <b>${fmt(o.requested_date)}</b></p>`:''}<label>${o?'Date confirmée par l’administrateur':'Date demandée par le salarié'}</label><input id="bcfDate265" type="date" min="${today()}" value="${esc(o?.requested_date||'')}"><p id="bcfDateText265"></p><label>Observations</label><textarea id="bcfNote265" maxlength="2000">${esc(o?.note||'')}</textarea><p id="bcfFormStatus265" role="status" style="color:#b92f36"></p><button class="green full" id="bcfSave265">${o?'Confirmer et envoyer par WhatsApp':'Envoyer à l’administrateur'}</button><button class="gray full" id="bcfClose265">Fermer</button>`;
+function showDate(){let d=E('bcfDate265').value;E('bcfDateText265').textContent=fmt(d)+(o&&d>o.requested_date?' — Reporté de '+Math.round((Date.parse(d)-Date.parse(o.requested_date))/86400000)+' jour(s)':o&&d<o.requested_date?' — Date avancée':'');}E('bcfDate265').onchange=showDate;showDate();
+function add(x={name:'',qty:''}){if(E('bcfLines265').children.length>=100)return;const div=document.createElement('div');div.className='product';div.innerHTML=`<label>Désignation / Modèle</label><input class="bcfName265" maxlength="250" autocomplete="off" value="${esc(x.name)}" placeholder="Rechercher ou saisir librement"><div class="bcfSuggestions265"></div><label>Quantité</label><input class="bcfQty265" type="number" min="1" max="1000000" step="1" value="${esc(x.qty)}"><button class="gray">Retirer</button>`;E('bcfLines265').append(div);const input=div.querySelector('input'),suggest=div.querySelector('.bcfSuggestions265');input.oninput=()=>{suggest.replaceChildren();const q=input.value.trim().toLowerCase();if(!q)return;for(const p of (products||[]).filter(p=>String(p.name||'').toLowerCase().includes(q)).slice(0,8)){const b=document.createElement('button');b.className='gray full';b.textContent=p.name;b.onclick=()=>{input.value=p.name;suggest.replaceChildren()};suggest.append(b);}};div.querySelector('button:last-child').onclick=()=>{if(E('bcfLines265').children.length>1)div.remove()};}
+(o?.lines||[{name:'',qty:''}]).forEach(add);E('bcfAdd265').onclick=()=>add();E('bcfClose265').onclick=()=>{if(!busy)close()};E('bcfSave265').onclick=save;f.scrollIntoView({block:'start'});}
+function message(o){return 'Bonjour,\n\nABDELLI BUSINESS\nBON DE COMMANDE FOURNISSEUR N° BCF-'+o.id+'\n\n'+o.lines.map((x,i)=>(i+1)+'. '+x.name+' : '+x.qty+' pièces').join('\n')+'\n\nLivraison souhaitée : '+fmt(o.confirmed_date)+(o.note?'\nObservations : '+o.note:'')+'\n\nMerci de confirmer la disponibilité et la livraison.';}
+function whatsapp(o){location.href='https://wa.me/?text='+encodeURIComponent(message(o));}
+async function save(){if(busy||!currentUser)return;const uid=currentUser.id,o=editing,supplier=E('bcfSupplier265').value.trim()||'À préciser',date=E('bcfDate265').value,note=E('bcfNote265').value,lines=[...E('bcfLines265').children].map(d=>({name:d.querySelector('.bcfName265').value.trim(),qty:Number(d.querySelector('.bcfQty265').value)}));if(!date||date<today()||!lines.length||lines.some(x=>!x.name||!Number.isInteger(x.qty)||x.qty<1||x.qty>1000000)){status('Renseignez la date, les articles et les quantités.');return;}busy=true;E('bcfSave265').disabled=true;try{if(o){if(!admin)throw Error('Administrateur requis');await rpc('bcf_confirm_v265',{p_id:o.id,p_date:date,p_lines:lines,p_note:note,p_supplier:supplier});}else await rpc('bcf_create_v265',{p_supplier:supplier,p_date:date,p_lines:lines,p_note:note});if(currentUser?.id!==uid)return;close();if(o){const updated={...o,confirmed_date:date,lines,note,supplier,status:'confirmed'};rows=rows.map(x=>x.id===o.id?updated:x);render();dash();whatsapp(updated);}else{await load();status('Bon transmis à l’administration.');}}catch(e){if(currentUser?.id===uid)status(errorText(e));}finally{busy=false;if(E('bcfSave265'))E('bcfSave265').disabled=false;}}
+async function transition(o,s){if(busy||!admin||!currentUser||!confirm(s==='sent'?'Confirmez-vous avoir effectivement envoyé le message WhatsApp ?':s==='delivered'?'Confirmer la réception ?':'Annuler cette demande ?'))return;busy=true;try{await rpc('bcf_transition_v265',{p_id:o.id,p_status:s});await load();}catch(e){status(errorText(e));}finally{busy=false;}}
+function render(){const root=E('bcfRows265');root.replaceChildren();E('bcfHeading265').textContent=admin?'Toutes les demandes':'Mes bons de commande';const f=E('bcfFilter265').value;for(const o of rows.filter(x=>!f||x.status===f)){const d=document.createElement('div');d.className='product';const late=o.status==='sent'&&o.confirmed_date<today(),delay=o.confirmed_date&&o.confirmed_date>o.requested_date;d.innerHTML=`<b>BCF-${esc(o.id)} — ${esc(o.supplier)}</b><p style="color:${late?'#b92f36':'inherit'}">${esc(names[o.status])}${late?' · En retard':''}</p><p class="small">Créé par : ${esc(o.creator_name)} · ${fmt(o.created_at.slice(0,10))}</p>${o.lines.map(x=>`<div>${esc(x.name)} — <b>${esc(x.qty)}</b> pièces</div>`).join('')}<p>Date demandée par le salarié : <b>${fmt(o.requested_date)}</b>${delay?` <span style="color:#a56500">— Reporté de ${Math.round((Date.parse(o.confirmed_date)-Date.parse(o.requested_date))/86400000)} jour(s)</span>`:''}</p><p>Date confirmée par l’administrateur : <b>${fmt(o.confirmed_date)}</b></p>${o.note?`<p>${esc(o.note)}</p>`:''}`;function button(t,fn,cls='blue'){const b=document.createElement('button');b.className=cls+' full';b.textContent=t;b.onclick=fn;d.append(b);}if(admin){if(o.status==='pending'){button('Consulter et confirmer',()=>form(o));button('Annuler',()=>transition(o,'cancelled'),'gray');}if(['confirmed','sent'].includes(o.status)){button('Envoyer par WhatsApp',()=>whatsapp(o),'green');if(o.status==='confirmed')button('Marquer comme transmis',()=>transition(o,'sent'),'gray');else button('Confirmer la livraison',()=>transition(o,'delivered'),'green');}}root.append(d);}if(!root.children.length)root.textContent='Aucun bon de commande.';}
+E('bcfNew265').onclick=()=>{if(!busy)form()};E('bcfHistory265').onclick=()=>{if(!busy){close();void load();}};E('bcfReload265').onclick=load;E('bcfFilter265').onchange=render;
+const prior=window.tab;window.tab=function(id){const r=prior.apply(this,arguments);if(currentUser&&(id==='bcf265'||id==='dashboardV23')){void load();if(id==='bcf265'){E('bcfHistory265').textContent=admin?'Toutes les demandes':'Mes bons de commande';if(!admin&&E('bcfForm265').classList.contains('hidden'))form();}}return r;};
+const oldLogout=window.logout;window.logout=async function(){seq++;owner=null;rows=[];close();E('bcfRows265').replaceChildren();return oldLogout.apply(this,arguments);};
+window.addEventListener('focus',()=>{if(currentUser&&!busy&&( !page.classList.contains('hidden')||!E('dashboardV23')?.classList.contains('hidden')))void load();});
+setInterval(()=>{if(currentUser&&admin&&!busy&&!E('dashboardV23')?.classList.contains('hidden'))void load();},30000);
+})();
+
+</script>
 <script id="v23-enhanced-script">
 (function(){
   const $ = id => document.getElementById(id);
@@ -2620,7 +2648,7 @@ button.red{background:#c83f3b;color:#fff}
     const topbar=document.createElement('div'); topbar.id='v23Topbar';
     const pageWrap=document.createElement('div'); pageWrap.id='v23Pages';
     topbar.innerHTML=''
-      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V26.4</p></div>'
+      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V26.6</p></div>'
       +'<div class="v23-tools">'
       +'<label class="v23-search"><span>⌕</span><input id="v23GlobalSearch" type="search" placeholder="Rechercher dans le menu ou filtrer le stock…"></label>'
       +'<button class="v23-btn gray" type="button" onclick="actualiserApplicationV255(this)">Actualiser</button>'
@@ -2643,7 +2671,7 @@ button.red{background:#c83f3b;color:#fff}
     pages.forEach(p=>pageWrap.appendChild(p));
 
     const brand=document.createElement('div'); brand.className='v23-brand';
-    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V26.4 — interface premium</p>';
+    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V26.6 — interface premium</p>';
     const user=document.createElement('div'); user.className='v23-user'; user.id='v23UserCard';
     user.innerHTML='<div class="v23-avatar">👤</div><div><div class="v23-user-name" id="v23UserName">Utilisateur</div><div class="v23-user-role" id="v23UserRole">Connexion requise</div></div>';
     sidebar.append(brand,user);
@@ -2655,6 +2683,7 @@ button.red{background:#c83f3b;color:#fff}
     const groups=[
       ['Gestion commerciale','shopping-cart',['stock','reappro242','achat','vente','produits','promotions234','retours']],
       ['Gestion des commandes','clipboard-list',['commande','specialPending']],
+      ['Bons de commande fournisseurs','clipboard-list',['bcf265']],
       ['Statistiques & Performances','chart',['statsProd243','statsStaff243']],
       ['Finances & Comptabilité','chart',['manager264','finances','tax234','charges','dailyV20','notesV22','categoriesV21']],
       ['Ressources humaines','users',['employes','hr257','salaires','accountManagementV12','archive260']],
@@ -2815,7 +2844,7 @@ button.red{background:#c83f3b;color:#fff}
 #v23Sidebar .v23-menu-item[data-tab=dashboardV23] svg{color:#102e50;}
 #v23Sidebar .v23-menu-group.collapsed .v23-group-items{display:none;}
 </style><script>
-/* V26.4 — saisie française et aperçu sécurisé des achats décimaux.
+/* V26.6 — saisie française et aperçu sécurisé des achats décimaux.
    Pas de changement implicite des unités ou des données existantes. */
 (function(){
  const nativeValue=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
