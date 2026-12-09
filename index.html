@@ -2,9 +2,9 @@
 <html lang="fr"><head><link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon Scanner">
-<meta name="application-version" content="27.6">
+<meta name="application-version" content="27.7">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro V27.6 — Édition professionnelle</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d68"><title>Mon Scanner Pro V27.7 — Édition professionnelle</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script>
 (function(){
  let loading=null;
  const load=(url,check)=>new Promise((resolve,reject)=>{const el=document.createElement('script');let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);el.onload=el.onerror=null;if(!ok)el.remove();ok?resolve():reject(new Error(url));};const timer=setTimeout(()=>finish(false),7000);el.onload=()=>finish(!!check());el.onerror=()=>finish(false);el.src=url;document.head.appendChild(el);});
@@ -40,7 +40,7 @@ function dimensionPicker269(select,category,apply,onSaved){
  const descriptor=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');Object.defineProperty(select,'value',{configurable:true,get(){return descriptor.get.call(this);},set(v){descriptor.set.call(this,v);queueMicrotask(render);}});render();
 }
 </script>
-<body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V27.6 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
+<body><header><h1>📦 Mon Scanner Pro</h1><p style="font-size:11px;margin:4px 0">Version V27.7 — Vente réservée à l’admin</p><p>Stock partagé • Achats • Ventes • Finances • Retours</p></header><main>
 <div id="message" class="hidden" role="status"></div>
 <section id="loginPage" class="card"><h2>🔐 Connexion</h2><p class="small">Connectez-vous avec l'adresse du compte Supabase et son mot de passe.</p><label>Adresse e-mail du compte</label><input id="email" type="email" autocomplete="username" placeholder="adresse@gmail.com"><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password"><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:15px"><input id="rememberV13" type="checkbox" style="width:auto" checked> Se souvenir de moi</label><button class="green full" id="loginBtn" onclick="login()">Se connecter</button><p class="notice">Les comptes vendeuse utilisent pour le moment leur adresse Gmail avec +vendeuse1, +vendeuse2, etc. La connexion par simple nom d'utilisateur sera ajoutée après configuration.</p></section>
 <div id="app" class="hidden"><div class="card flex"><div><b id="who"></b><div class="small" id="role"></div></div><div><button class="gray" onclick="actualiserApplicationV255(this)">🔄 Actualiser</button> <button class="red" onclick="logout()">Déconnexion</button></div></div>
@@ -1848,7 +1848,7 @@ function shareDocument(){
  try{const d=docDetails();whatsappText(d.type+' '+d.number,['Client : '+d.client,...(d.phone?['Téléphone : '+d.phone]:[]),'Produit : '+d.item,'Quantité : '+d.qty,'Prix unitaire : '+money(d.price),'Total TTC : '+money(d.ttc),...(d.type==='Bon de livraison'?['Chauffeur : '+d.driver,'CIN : '+d.cin,'Véhicule : '+d.vehicle,'Livraison : '+d.deliveryDate]:[]),'Brouillon à vérifier']);}
  catch(e){msg(errorText(e),true)}
 }
-// V27.6 — explicit release verification, no forced reload while editing.
+// V27.7 — explicit release verification, no forced reload while editing.
 (function(){
  const current=document.querySelector('meta[name=application-version]').content;
  const base=new URL('./',location.href); let checking=false,last=0,available=null,registration=null;
@@ -2183,7 +2183,7 @@ window.addEventListener('focus',()=>{if(!admin)void refreshLiveSellingPrices();}
  window.tab=function(id){const r=oldTab.apply(this,arguments);if(id==='finances')void calculate();return r;};
 })();
 </script>
-  <script src="./employee_module.js?v=276"></script>
+  <script src="./employee_module.js?v=277"></script>
 <script>
 (function(){
  const E=id=>document.getElementById(id), today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Tunis',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -2269,7 +2269,7 @@ const forgot=document.createElement('button');forgot.className='gray full';forgo
 const b=document.createElement('button');b.className='adminOnly hidden';b.dataset.tab='accountManagementV12';b.textContent='🔐 Comptes employés';$('nav').appendChild(b);b.onclick=()=>tab('accountManagementV12');
 const page=document.createElement('section');page.id='accountManagementV12';page.className='page hidden adminOnly';page.innerHTML='<div class="card"><h2>Gestion des comptes employés</h2><p class="notice">Ne partagez jamais votre propre mot de passe. Un nouveau mot de passe doit être transmis en privé. La désactivation bloque les nouvelles connexions ; les anciens jetons API peuvent rester valides jusqu’à expiration.</p><button class="gray full" id="accountsReloadV12">Actualiser</button><p id="accountsStatusV12" class="small"></p><div id="accountsRowsV12"></div></div>';$('app').appendChild(page);
 let serial=0,checking=false,changing=false;
-// V27.6 — creation via a separate authenticated server function.
+// V27.7 — creation via a separate authenticated server function.
 const createButton=document.createElement('button');createButton.type='button';createButton.className='blue full';createButton.textContent='＋ Créer un compte employé';$('accountsReloadV12').before(createButton);
 const createForm=document.createElement('form');createForm.hidden=true;createForm.style.cssText='border:1px solid #d4dce6;padding:12px;border-radius:10px;margin:12px 0';
 createForm.innerHTML='<h3>Nouveau compte employé</h3><label>Fiche employé<select required name="employee"></select></label><label>Email de connexion<input type="email" name="email" required maxlength="254" autocomplete="off" autocapitalize="none"></label><label>Mot de passe initial<input type="password" name="password" required minlength="12" maxlength="72" autocomplete="new-password"></label><p class="small">Rôle : Employé (vendeur). Les autorisations existantes sont conservées. Minimum 12 caractères ; transmettez le mot de passe en privé.</p><button type="submit" class="blue full">Créer et associer le compte</button><button type="button" class="gray full">Annuler</button><p role="status" aria-live="polite"></p>';
@@ -2706,7 +2706,7 @@ setInterval(()=>{if(currentUser&&admin&&!busy&&!E('dashboardV23')?.classList.con
     const topbar=document.createElement('div'); topbar.id='v23Topbar';
     const pageWrap=document.createElement('div'); pageWrap.id='v23Pages';
     topbar.innerHTML=''
-      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V27.6</p></div>'
+      +'<div class="v23-titlebox"><h2 id="v23CurrentTitle">Tableau de bord</h2><p id="v23CurrentHint">Bienvenue sur Mon Scanner Pro V27.7</p></div>'
       +'<div class="v23-tools">'
       +'<label class="v23-search"><span>⌕</span><input id="v23GlobalSearch" type="search" placeholder="Rechercher dans le menu ou filtrer le stock…"></label>'
       +'<button class="v23-btn gray" type="button" onclick="actualiserApplicationV255(this)">Actualiser</button>'
@@ -2729,7 +2729,7 @@ setInterval(()=>{if(currentUser&&admin&&!busy&&!E('dashboardV23')?.classList.con
     pages.forEach(p=>pageWrap.appendChild(p));
 
     const brand=document.createElement('div'); brand.className='v23-brand';
-    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V27.6 — interface premium</p>';
+    brand.innerHTML='<h1>Mon Scanner Pro</h1><p>Version V27.7 — interface premium</p>';
     const user=document.createElement('div'); user.className='v23-user'; user.id='v23UserCard';
     user.innerHTML='<div class="v23-avatar">👤</div><div><div class="v23-user-name" id="v23UserName">Utilisateur</div><div class="v23-user-role" id="v23UserRole">Connexion requise</div></div>';
     sidebar.append(brand,user);
@@ -2902,7 +2902,7 @@ setInterval(()=>{if(currentUser&&admin&&!busy&&!E('dashboardV23')?.classList.con
 #v23Sidebar .v23-menu-item[data-tab=dashboardV23] svg{color:#102e50;}
 #v23Sidebar .v23-menu-group.collapsed .v23-group-items{display:none;}
 </style><script>
-/* V27.6 — saisie française et aperçu sécurisé des achats décimaux.
+/* V27.7 — saisie française et aperçu sécurisé des achats décimaux.
    Pas de changement implicite des unités ou des données existantes. */
 (function(){
  const nativeValue=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
